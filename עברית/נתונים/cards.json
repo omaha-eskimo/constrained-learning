@@ -1,0 +1,18 @@
+{
+  "blue-card": {
+    "owner": "Gershon",
+    "role": "user"
+  },
+  "red-card": {
+    "owner": "Maetav",
+    "role": "user"
+  },
+  "parent-card": {
+    "owner": "Parent",
+    "role": "parent"
+  },
+  "guest-card": {
+    "owner": "Guest",
+    "role": "guest"
+  }
+}

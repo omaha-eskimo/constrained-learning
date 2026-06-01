@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RFID Smart Card System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e1117;
+  --bg2: #141820;
+  --ink: #e8edf5;
+  --ink2: #a0aabb;
+  --ink3: #5a6478;
+  --card: #181d28;
+  --border: #242c3a;
+  --accent: #4d9fff;
+  --accent2: #38d9a9;
+  --green: #38d9a9;
+  --yellow: #f5c842;
+  --done: #111e1a;
+  --done-border: #1e3d30;
+  --shadow: rgba(0,0,0,0.3);
+  --code-bg: #0a0d12;
+  --code-text: #c8d8f0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+/* Header */
+.header {
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 28px;
+}
+
+.project-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+
+.header h1 {
+  font-size: clamp(36px, 7vw, 62px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+}
+
+.header h1 span {
+  color: var(--accent);
+}
+
+.header-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.meta-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--ink2);
+  background: var(--card);
+}
+
+/* Progress bar */
+.progress-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 18px 22px;
+  margin-bottom: 36px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.progress-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.progress-count {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* Phase headers */
+.phase {
+  margin-bottom: 40px;
+}
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.phase-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--card);
+  background: var(--ink);
+  padding: 4px 10px;
+  border-radius: 1px;
+  white-space: nowrap;
+}
+
+.phase-num.active { background: var(--accent); color: var(--bg); }
+.phase-num.complete { background: var(--green); color: var(--bg); }
+
+.phase-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.phase-subtitle {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* Step cards */
+.step {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--card);
+  margin-bottom: 10px;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+
+.step.done {
+  background: var(--done);
+  border-color: var(--done-border);
+}
+
+.step.done .step-title {
+  text-decoration: line-through;
+  color: var(--green);
+}
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.step-header:hover {
+  background: rgba(200,75,47,0.04);
+}
+
+.check {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+}
+
+.check:hover { border-color: var(--accent); }
+
+.step.done .check {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.check-mark {
+  opacity: 0;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.step.done .check-mark { opacity: 1; }
+
+.step-content { flex: 1; }
+
+.step-num-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink3);
+  margin-bottom: 3px;
+  display: block;
+  letter-spacing: 1px;
+}
+
+.step-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 3px;
+  transition: color 0.2s;
+}
+
+.step-desc {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.5;
+}
+
+.step-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 1px;
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 1px;
+}
+
+.tag-key { background: rgba(245,200,66,0.1); color: var(--yellow); border: 1px solid rgba(245,200,66,0.25); }
+.tag-code { background: rgba(77,159,255,0.1); color: var(--accent); border: 1px solid rgba(77,159,255,0.25); }
+.tag-write { background: rgba(56,217,169,0.1); color: var(--accent2); border: 1px solid rgba(56,217,169,0.25); }
+.tag-build { background: rgba(56,217,169,0.1); color: var(--green); border: 1px solid rgba(56,217,169,0.25); }
+
+/* Expandable step detail */
+.step-detail {
+  display: none;
+  padding: 0 18px 18px 54px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 0;
+}
+
+.step.open .step-detail { display: block; }
+
+.detail-section {
+  margin-bottom: 14px;
+}
+
+.detail-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+
+.detail-body {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.65;
+}
+
+.detail-body ul {
+  padding-left: 18px;
+}
+
+.detail-body li {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+/* Wiring table */
+.wire-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.wire-table th {
+  background: var(--ink);
+  color: var(--card);
+  padding: 8px 14px;
+  text-align: left;
+  letter-spacing: 1px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.wire-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.wire-table tr:last-child td { border-bottom: none; }
+
+.wire-pin { color: var(--accent); font-weight: 700; }
+.wire-arrow { color: var(--ink3); }
+.wire-dest { color: var(--accent2); font-weight: 700; }
+
+.warn-box {
+  background: rgba(245,200,66,0.07);
+  border: 1px solid rgba(245,200,66,0.2);
+  border-left: 3px solid var(--yellow);
+  padding: 10px 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  color: #c8a830;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* Code blocks */
+.code-block {
+  background: var(--code-bg);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.code-filename {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: rgba(232,221,208,0.6);
+  letter-spacing: 1px;
+}
+
+.copy-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--code-text);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 4px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.15s;
+}
+
+.copy-btn:hover { background: rgba(255,255,255,0.15); }
+.copy-btn.copied { color: #7dffb3; border-color: #7dffb3; }
+
+pre.code-body {
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--code-text);
+  background: transparent;
+  white-space: pre;
+}
+
+.hl-comment { color: #7a8a7a; font-style: italic; }
+.hl-keyword { color: #d4a870; }
+.hl-string { color: #a8d87a; }
+.hl-num { color: #88c8e8; }
+.hl-replace { color: #ff8870; font-weight: bold; }
+
+/* UID Recorder */
+.uid-recorder {
+  background: var(--code-bg);
+  border-radius: 3px;
+  padding: 20px;
+  margin-top: 10px;
+}
+
+.uid-recorder-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(232,221,208,0.5);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.uid-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.uid-card-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.uid-label-blue { color: #88b8ff; }
+.uid-label-red { color: #ff8888; }
+.uid-label-admin { color: #ffd878; }
+
+.uid-input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 2px;
+  padding: 9px 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #e8ddd0;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.uid-input:focus { border-color: rgba(255,255,255,0.3); }
+.uid-input::placeholder { color: rgba(232,221,208,0.2); letter-spacing: 2px; }
+
+.uid-status {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  width: 30px;
+  text-align: center;
+}
+
+.uid-status.filled { color: #7dffb3; }
+.uid-status.empty { color: rgba(232,221,208,0.2); }
+
+.generate-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  margin-top: 8px;
+  letter-spacing: 1px;
+  transition: background 0.15s;
+  width: 100%;
+}
+
+.generate-btn:hover { background: #a83520; }
+.generate-btn:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); cursor: default; }
+
+.generated-code {
+  margin-top: 14px;
+  display: none;
+}
+
+.generated-code.visible { display: block; }
+
+/* Notebook reminder */
+.notebook-box {
+  background: rgba(77,159,255,0.05);
+  border: 1px dashed rgba(77,159,255,0.2);
+  border-radius: 3px;
+  padding: 18px 20px;
+  margin-top: 10px;
+}
+
+.notebook-prompt {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.7;
+  margin-bottom: 4px;
+}
+
+.notebook-prompt strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Milestone banners */
+.milestone {
+  background: #191e28;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 14px 18px;
+  margin: 24px 0 16px;
+}
+
+.milestone-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+
+.milestone-text strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+/* Expand arrow */
+.expand-arrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  flex-shrink: 0;
+  transition: transform 0.2s;
+  margin-top: 3px;
+}
+
+.step.open .expand-arrow { transform: rotate(90deg); }
+
+/* ── Notebook Intro ───────────────────────────────── */
+.notebook-intro {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--card);
+  margin-bottom: 40px;
+  overflow: hidden;
+}
+
+.notebook-intro-header {
+  background: var(--border);
+  color: var(--ink);
+  padding: 14px 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.notebook-intro-header .eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.notebook-intro-header .title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.notebook-intro-body {
+  padding: 24px 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .notebook-intro-body { grid-template-columns: 1fr; }
+}
+
+.notebook-why {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.75;
+}
+
+.notebook-why p { margin-bottom: 12px; }
+.notebook-why p:last-child { margin-bottom: 0; }
+
+.notebook-why strong { color: var(--ink); }
+
+/* Clean log page */
+.log-page {
+  background: #0a0d12;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 18px 20px 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 2;
+  color: var(--code-text);
+}
+
+.log-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 10px;
+  font-family: 'Syne', sans-serif;
+}
+
+.log-entry { margin-bottom: 0; }
+
+.log-field {
+  color: var(--ink3);
+  font-size: 11px;
+}
+
+.log-value { color: var(--code-text); }
+
+.log-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 8px 0;
+}
+
+/* ── Prediction / Reflection prompts ─────────────── */
+.predict-box {
+  background: rgba(77,159,255,0.06);
+  border: 1px solid rgba(77,159,255,0.2);
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+  padding: 13px 16px;
+  margin-top: 12px;
+}
+
+.predict-box .prompt-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.predict-box .prompt-text {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.6;
+}
+
+.reflect-box {
+  background: rgba(56,217,169,0.06);
+  border: 1px solid rgba(56,217,169,0.2);
+  border-left: 3px solid var(--green);
+  border-radius: 3px;
+  padding: 13px 16px;
+  margin-top: 12px;
+}
+
+.reflect-box .prompt-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 6px;
+}
+
+.reflect-box .prompt-text {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.6;
+}
+
+/* ── AI Copilot ───────────────────────────────────── */
+.copilot-section {
+  margin-top: 48px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.copilot-header {
+  background: var(--card);
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.copilot-header-top {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.copilot-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.copilot-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.copilot-rule {
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.7;
+  max-width: 620px;
+}
+
+.copilot-rule strong { color: var(--ink); }
+
+.copilot-mental-model {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.model-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.model-pill.active {
+  background: rgba(77,159,255,0.1);
+  border: 1px solid rgba(77,159,255,0.25);
+  color: var(--accent);
+}
+
+.model-pill.separator {
+  color: var(--ink3);
+  background: none;
+  border: none;
+  padding: 8px 4px;
+}
+
+.copilot-body {
+  padding: 24px;
+  background: var(--bg);
+}
+
+/* Mode selector */
+.mode-selector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .mode-selector { grid-template-columns: repeat(2, 1fr); }
+}
+
+.mode-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.mode-btn:hover {
+  border-color: var(--accent);
+  background: rgba(77,159,255,0.05);
+}
+
+.mode-btn.selected {
+  border-color: var(--accent);
+  background: rgba(77,159,255,0.1);
+}
+
+.mode-btn-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  display: block;
+  margin-bottom: 3px;
+}
+
+.mode-btn.selected .mode-btn-label { color: var(--accent); }
+
+.mode-btn-desc {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.4;
+}
+
+/* Form fields */
+.copilot-form { display: none; }
+.copilot-form.visible { display: block; }
+
+.form-field {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.form-input, .form-textarea {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+  resize: none;
+}
+
+.form-input:focus, .form-textarea:focus {
+  border-color: var(--accent);
+}
+
+.form-input::placeholder, .form-textarea::placeholder {
+  color: var(--ink3);
+}
+
+.form-textarea { min-height: 80px; line-height: 1.6; }
+
+.form-hint {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 5px;
+  line-height: 1.5;
+}
+
+/* Generated prompt */
+.prompt-output {
+  display: none;
+  margin-top: 20px;
+}
+
+.prompt-output.visible { display: block; }
+
+.prompt-output-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.prompt-output-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+.prompt-output-label span {
+  color: var(--accent);
+  margin-right: 8px;
+}
+
+.prompt-box {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 16px 18px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--code-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.prompt-system { color: var(--ink3); }
+.prompt-divider-line {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 10px 0;
+}
+.prompt-user { color: var(--code-text); }
+
+.prompt-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.open-claude-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  font-weight: 700;
+  transition: background 0.15s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.open-claude-btn:hover { background: #3080e0; }
+
+.copy-prompt-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  background: none;
+  color: var(--ink2);
+  border: 1px solid var(--border);
+  padding: 10px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.copy-prompt-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-prompt-btn.copied { color: var(--green); border-color: var(--green); }
+
+.generate-prompt-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  background: rgba(77,159,255,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(77,159,255,0.3);
+  padding: 10px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.15s;
+  margin-top: 4px;
+}
+
+.generate-prompt-btn:hover { background: rgba(77,159,255,0.18); }
+
+.one-problem-note {
+  background: rgba(245,200,66,0.07);
+  border: 1px solid rgba(245,200,66,0.2);
+  border-left: 3px solid var(--yellow);
+  border-radius: 2px;
+  padding: 12px 16px;
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.65;
+  margin-top: 14px;
+}
+
+.one-problem-note strong { color: var(--yellow); }
+
+/* Reset button */
+.reset-wrap {
+  text-align: center;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.reset-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--ink3);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.reset-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 600px) {
+  .header h1 { letter-spacing: -1px; }
+  .step-detail { padding-left: 18px; }
+  .phase-subtitle { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="project-label">Project File — Electronics Build</div>
+    <h1>RFID Smart<br><span>Card System</span></h1>
+    <div class="header-meta">
+      <span class="meta-pill">Arduino + RC522</span>
+      <span class="meta-pill">Hardware + Code</span>
+      <span class="meta-pill">One project. No accounts.</span>
+    </div>
+  </header>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <span class="progress-label">SESSION PROGRESS</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-count" id="progressCount">0 / 12</span>
+  </div>
+
+  <!-- Notebook Intro -->
+  <div class="notebook-intro">
+    <div class="notebook-intro-header">
+      <span class="eyebrow">Before you start</span>
+      <span class="title">Your lab notebook</span>
+    </div>
+    <div class="notebook-intro-body">
+      <div class="notebook-why">
+        <p>Many engineers today type everything. They type their notes and bug reports into applications, they chat with colleagues and AI tools. This is how our world works. But when you want to learn complex information, a great way to do this is to write by hand.</p>
+        <p><strong>Writing by hand slows your thinking down in a useful way:</strong> it helps you learn new things in a deeper way, and will also help you remember what you learned for a long time.</p>
+        <p>In your lab notebook, you'll write down the process that scientists and engineers use when they are exploring a system: <strong>Prediction → test → observe → revise.</strong></p>
+      </div>
+      <div>
+        <div class="log-label">Example entry</div>
+        <div class="log-page">
+          <div class="log-entry"><span class="log-field">Date: </span><span class="log-value">Mon 12 May</span></div>
+          <div class="log-entry"><span class="log-field">Goal: </span><span class="log-value">Get reader to detect a card</span></div>
+          <hr class="log-divider">
+          <div class="log-entry"><span class="log-field">Predict: </span><span class="log-value">UID prints when I tap</span></div>
+          <div class="log-entry"><span class="log-field">Changed: </span><span class="log-value">Wired SDA→D10, uploaded</span></div>
+          <div class="log-entry"><span class="log-field">Result: </span><span class="log-value">Nothing printed — wrong port</span></div>
+          <div class="log-entry"><span class="log-field">Fix: </span><span class="log-value">Switched to COM4, retried</span></div>
+          <div class="log-entry"><span class="log-field">Result 2: </span><span class="log-value">A3 7F 21 9B — worked</span></div>
+          <hr class="log-divider">
+          <div class="log-entry"><span class="log-field">Next: </span><span class="log-value">Record red + admin UIDs</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num" id="phase1-num">PHASE 1</span>
+      <span class="phase-title">Get the reader working</span>
+      <span class="phase-subtitle">Steps 1–5</span>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-text">
+        <strong>First milestone: one card UID printed in Serial Monitor</strong>
+        Do not worry about LEDs yet. The reader printing a UID is the proof the project is alive.
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step" id="step-1">
+      <div class="step-header" onclick="toggleStep('step-1')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-1')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 01</span>
+          <div class="step-title">Wire the RC522 reader</div>
+          <div class="step-desc">Connect reader to Arduino — reader only, no LEDs yet</div>
+        </div>
+        <span class="step-tag tag-build">BUILD</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Wiring</div>
+          <table class="wire-table">
+            <tr><th>RC522 pin</th><th></th><th>Arduino pin</th></tr>
+            <tr><td class="wire-pin">SDA</td><td class="wire-arrow">→</td><td class="wire-dest">D10</td></tr>
+            <tr><td class="wire-pin">SCK</td><td class="wire-arrow">→</td><td class="wire-dest">D13</td></tr>
+            <tr><td class="wire-pin">MOSI</td><td class="wire-arrow">→</td><td class="wire-dest">D11</td></tr>
+            <tr><td class="wire-pin">MISO</td><td class="wire-arrow">→</td><td class="wire-dest">D12</td></tr>
+            <tr><td class="wire-pin">RST</td><td class="wire-arrow">→</td><td class="wire-dest">D9</td></tr>
+            <tr><td class="wire-pin">GND</td><td class="wire-arrow">→</td><td class="wire-dest">GND</td></tr>
+            <tr><td class="wire-pin">3.3V</td><td class="wire-arrow">→</td><td class="wire-dest">3.3V</td></tr>
+            <tr><td class="wire-pin">IRQ</td><td class="wire-arrow">→</td><td class="wire-dest">leave empty</td></tr>
+          </table>
+          <div class="warn-box">⚠ Use 3.3V — not 5V. Using 5V may damage the reader.</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Method</div>
+          <div class="detail-body">
+            <ul>
+              <li>Connect one wire at a time</li>
+              <li>Say the pin name out loud before connecting it</li>
+              <li>Check against the table after each wire</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="step-2">
+      <div class="step-header" onclick="toggleStep('step-2')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-2')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 02</span>
+          <div class="step-title">Install the MFRC522 library</div>
+          <div class="step-desc">Arduino IDE → Library Manager → search MFRC522</div>
+        </div>
+        <span class="step-tag tag-code">CODE</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">How to install</div>
+          <div class="detail-body">
+            <ul>
+              <li>Open Arduino IDE</li>
+              <li>Go to <strong>Sketch → Include Library → Manage Libraries</strong></li>
+              <li>Search: <strong>MFRC522</strong></li>
+              <li>Install the one by <strong>Miguel Balboa</strong></li>
+              <li>If a sketch is already open, close and reopen it</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" id="step-3">
+      <div class="step-header" onclick="toggleStep('step-3')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-3')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 03</span>
+          <div class="step-title">Upload <code style="font-family:'Space Mono',monospace; font-size:12px;">01_UID_Reader.ino</code></div>
+          <div class="step-desc">First code — just reads card IDs, nothing else</div>
+        </div>
+        <span class="step-tag tag-code">CODE</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">The code</div>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">01_UID_Reader.ino</span>
+              <button class="copy-btn" onclick="copyCode('uid-reader-code', this)">COPY</button>
+            </div>
+            <pre class="code-body" id="uid-reader-code"><span class="hl-comment">// Step 1 code: reads RFID card UIDs and prints them</span>
+<span class="hl-comment">// Open Serial Monitor at 9600 baud after uploading</span>
+
+#include &lt;SPI.h&gt;
+#include &lt;MFRC522.h&gt;
+
+#define SS_PIN  10
+#define RST_PIN  9
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  rfid.PCD_Init();
+  Serial.println(<span class="hl-string">"Tap a card..."</span>);
+}
+
+void loop() {
+  if (!rfid.PICC_IsNewCardPresent()) return;
+  if (!rfid.PICC_ReadCardSerial()) return;
+
+  Serial.print(<span class="hl-string">"UID: "</span>);
+  for (byte i = 0; i &lt; rfid.uid.size; i++) {
+    Serial.print(rfid.uid.uidByte[i], HEX);
+    Serial.print(<span class="hl-string">" "</span>);
+  }
+  Serial.println();
+
+  rfid.PICC_HaltA();
+  rfid.PCD_StopCrypto1();
+}</pre>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Before you upload</div>
+          <div class="predict-box">
+            <div class="prompt-eyebrow">Write in your notebook first</div>
+            <div class="prompt-text"><strong>Prediction:</strong> When I tap a card, I think I will see _____ in Serial Monitor.<br>Write it down before you upload. You're about to find out if you're right.</div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">After you upload</div>
+          <div class="detail-body">
+            Open <strong>Serial Monitor</strong> (top right in Arduino IDE, or Ctrl+Shift+M). Set baud rate to <strong>9600</strong>. Tap a card — you should see a UID like: <code style="font-family:'Space Mono',monospace; font-size:12px; color:var(--accent);">A3 7F 21 9B</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step" id="step-4">
+      <div class="step-header" onclick="toggleStep('step-4')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-4')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 04</span>
+          <div class="step-title">Tap each card — record the UIDs here</div>
+          <div class="step-desc">Type what Serial Monitor shows. You'll need these for the next step.</div>
+        </div>
+        <span class="step-tag tag-key">KEY STEP</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="uid-recorder">
+          <div class="uid-recorder-title">UID Recorder</div>
+          <div class="uid-row">
+            <span class="uid-card-label uid-label-blue">Blue card</span>
+            <input class="uid-input" id="uid-blue" placeholder="A3 7F 21 9B" oninput="saveUIDs(); updateGenerateBtn()" maxlength="11">
+            <span class="uid-status" id="status-blue">○</span>
+          </div>
+          <div class="uid-row">
+            <span class="uid-card-label uid-label-red">Red card</span>
+            <input class="uid-input" id="uid-red" placeholder="91 22 AB 03" oninput="saveUIDs(); updateGenerateBtn()" maxlength="11">
+            <span class="uid-status" id="status-red">○</span>
+          </div>
+          <div class="uid-row">
+            <span class="uid-card-label uid-label-admin">Admin card</span>
+            <input class="uid-input" id="uid-admin" placeholder="FF 01 CC 44" oninput="saveUIDs(); updateGenerateBtn()" maxlength="11">
+            <span class="uid-status" id="status-admin">○</span>
+          </div>
+          <button class="generate-btn" id="generateBtn" onclick="generateCode()" disabled>GENERATE CARD SYSTEM CODE →</button>
+          <div class="generated-code" id="generatedCode">
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-filename">02_Card_System.ino — with your real UIDs</span>
+                <button class="copy-btn" onclick="copyCode('generated-output', this)">COPY</button>
+              </div>
+              <pre class="code-body" id="generated-output"></pre>
+            </div>
+          </div>
+        </div>
+        <div class="notebook-box" style="margin-top:12px;">
+          <div class="detail-label" style="margin-bottom:6px;">Also write these in your notebook</div>
+          <div class="notebook-prompt">Write: <strong>Blue card UID: ___</strong> / <strong>Red card UID: ___</strong> / <strong>Admin card UID: ___</strong></div>
+          <div class="notebook-prompt" style="font-size:13px; color:var(--ink3); margin-top:4px;">Your notebook is a backup system: If this page resets, you won't lose your UIDs.</div>
+        </div>
+        <div class="reflect-box" style="margin-top:12px;">
+          <div class="prompt-eyebrow">Reflect — write this in your notebook</div>
+          <div class="prompt-text">
+            Did your prediction match what happened?<br>
+            If not — what was different, and why do you think that is?<br>
+            <span style="color:var(--ink3); font-size:13px;">Your goal is to experiment and learn, not to make 100% correct predictions.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step" id="step-5">
+      <div class="step-header" onclick="toggleStep('step-5')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-5')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 05</span>
+          <div class="step-title">Write session notes in your notebook</div>
+          <div class="step-desc">Date, what you tried, what worked, what broke, next step</div>
+        </div>
+        <span class="step-tag tag-write">NOTEBOOK</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="notebook-box">
+          <div class="detail-label" style="margin-bottom:8px;">Write this on page one</div>
+          <div class="notebook-prompt"><strong>Project:</strong> RFID Smart Card System</div>
+          <div class="notebook-prompt"><strong>Goal today:</strong> Make the RFID reader detect a card</div>
+          <div class="notebook-prompt"><strong>What I wired:</strong> SDA, SCK, MOSI, MISO, RST, 3.3V, GND</div>
+          <div class="notebook-prompt"><strong>First test:</strong> Upload 01_UID_Reader.ino</div>
+          <div class="notebook-prompt"><strong>If it works, I should see:</strong> a UID in Serial Monitor</div>
+          <div class="notebook-prompt" style="margin-top:10px;"><strong>After your test, also write:</strong></div>
+          <div class="notebook-prompt">What happened? / What confused me? / What to try next?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num" id="phase2-num">PHASE 2</span>
+      <span class="phase-title">Add lights. Make cards do things.</span>
+      <span class="phase-subtitle">Steps 6–9</span>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-text">
+        <strong>Second milestone: 2+ cards trigger the correct light</strong>
+        Only start this phase after the reader is printing UIDs and you have them recorded.
+      </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step" id="step-6">
+      <div class="step-header" onclick="toggleStep('step-6')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-6')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 06</span>
+          <div class="step-title">Wire the LEDs</div>
+          <div class="step-desc">Green → pin 3, Red → pin 4, each with a resistor</div>
+        </div>
+        <span class="step-tag tag-build">BUILD</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">LED wiring</div>
+          <table class="wire-table">
+            <tr><th>LED</th><th></th><th>Connection</th></tr>
+            <tr><td class="wire-pin">Green (+)</td><td class="wire-arrow">→</td><td class="wire-dest">Pin 3 via resistor</td></tr>
+            <tr><td class="wire-pin">Green (−)</td><td class="wire-arrow">→</td><td class="wire-dest">GND</td></tr>
+            <tr><td class="wire-pin">Red (+)</td><td class="wire-arrow">→</td><td class="wire-dest">Pin 4 via resistor</td></tr>
+            <tr><td class="wire-pin">Red (−)</td><td class="wire-arrow">→</td><td class="wire-dest">GND</td></tr>
+          </table>
+          <div class="warn-box">Long leg = positive. Short leg = negative. If it doesn't light up, try flipping it.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step" id="step-7">
+      <div class="step-header" onclick="toggleStep('step-7')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-7')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 07</span>
+          <div class="step-title">Upload the Card System code</div>
+          <div class="step-desc">Use the generated code from Step 4 (your real UIDs are already in it)</div>
+        </div>
+        <span class="step-tag tag-code">CODE</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Before you upload</div>
+          <div class="predict-box">
+            <div class="prompt-eyebrow">Write in your notebook first</div>
+            <div class="prompt-text"><strong>Prediction:</strong> When I tap the blue card, I think _____ will happen. When I tap an unknown card, I think _____ will happen.<br>Commit to it before you test. You're building a model of how the system works.</div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Instructions</div>
+          <div class="detail-body">
+            <ul>
+              <li>Go back to Step 4 and copy the generated code</li>
+              <li>Open Arduino IDE — create a new sketch</li>
+              <li>Paste the code in</li>
+              <li>Upload to Arduino</li>
+              <li>Open Serial Monitor (9600 baud)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">What you should see</div>
+          <div class="detail-body">
+            Tap blue card → green light + "Blue card → green light" in Serial Monitor<br>
+            Tap red card → red light<br>
+            Tap admin card → both lights flash<br>
+            Tap unknown card → red blinks three times fast
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step" id="step-8">
+      <div class="step-header" onclick="toggleStep('step-8')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-8')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 08</span>
+          <div class="step-title">Test all four card behaviors</div>
+          <div class="step-desc">Blue, red, admin, and an unknown card</div>
+        </div>
+        <span class="step-tag tag-key">KEY STEP</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Test checklist</div>
+          <div class="detail-body">
+            <ul>
+              <li>☐ Blue card → green light</li>
+              <li>☐ Red card → red light</li>
+              <li>☐ Admin card → both lights flash</li>
+              <li>☐ Unknown card → error blink (3× fast red)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">If something is wrong</div>
+          <div class="detail-body">
+            <ul>
+              <li>Card not detected → check SDA and RST wires</li>
+              <li>Wrong card triggers → UID in code doesn't match — re-check Step 4</li>
+              <li>LED not lighting → check resistor, check pin number, try flipping LED</li>
+              <li>Nothing at all → check 3.3V, not 5V</li>
+            </ul>
+          </div>
+        </div>
+        <div class="reflect-box">
+          <div class="prompt-eyebrow">Reflect — write this in your notebook</div>
+          <div class="prompt-text">
+            Go back to your prediction. What matched? What didn't?<br>
+            For anything that didn't work: <strong>what was the actual cause?</strong><br>
+            Write: <em>I thought ___ would happen. What actually happened was ___. The reason was ___.</em><br>
+            <span style="color:var(--ink3); font-size:13px;">This entry is more useful than any tutorial. It's specific to your build.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="step" id="step-9">
+      <div class="step-header" onclick="toggleStep('step-9')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-9')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 09</span>
+          <div class="step-title">Write session notes — what worked, what broke</div>
+          <div class="step-desc">Before moving on, write it down</div>
+        </div>
+        <span class="step-tag tag-write">NOTEBOOK</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="notebook-box">
+          <div class="notebook-prompt"><strong>Write:</strong> What I tested → What happened → What I had to fix → What works now</div>
+          <div class="notebook-prompt" style="margin-top:8px; color:var(--ink3); font-size:14px;">The more specific, the more useful. "LED didn't work → resistor was in wrong row → moved it → fixed" is a real log entry.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num" id="phase3-num">PHASE 3</span>
+      <span class="phase-title">Make it better</span>
+      <span class="phase-subtitle">Steps 10–12</span>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-text">
+        <strong>Third milestone: one real upgrade working</strong>
+        Only open this phase after Phase 2 is fully done. One improvement counts. You don't need all of them.
+      </div>
+    </div>
+
+    <!-- Step 10 -->
+    <div class="step" id="step-10">
+      <div class="step-header" onclick="toggleStep('step-10')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-10')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 10</span>
+          <div class="step-title">Choose one upgrade to build</div>
+          <div class="step-desc">Pick one — not all of them</div>
+        </div>
+        <span class="step-tag tag-build">BUILD</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Easy upgrades</div>
+          <div class="detail-body">
+            <ul>
+              <li>Add a third real card with its own behavior</li>
+              <li>Print the card name (not just the action) in Serial Monitor</li>
+              <li>Change the admin card to a longer or different pattern</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Medium upgrades</div>
+          <div class="detail-body">
+            <ul>
+              <li>Add a buzzer for sound feedback</li>
+              <li>Add a cooldown (card can't trigger twice too fast)</li>
+              <li>Make the LED pattern different for each card</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Hard upgrades (later)</div>
+          <div class="detail-body">
+            <ul>
+              <li>Build a balance system — each card has a counter</li>
+              <li>Block a card when its balance hits zero</li>
+              <li>Build something that physically opens only for the right card</li>
+            </ul>
+          </div>
+        </div>
+        <div class="warn-box" style="border-left-color:var(--accent); color:var(--ink2); background:rgba(77,159,255,0.06);">
+          Rule: do not start a new idea until the current one works. One upgrade. Make it work. Then choose the next one.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 11 -->
+    <div class="step" id="step-11">
+      <div class="step-header" onclick="toggleStep('step-11')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-11')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 11</span>
+          <div class="step-title">Build and test the upgrade</div>
+          <div class="step-desc">Change the code. Upload. Test. Fix if broken.</div>
+        </div>
+        <span class="step-tag tag-code">CODE</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">Before you start</div>
+          <div class="predict-box">
+            <div class="prompt-eyebrow">Write in your notebook first</div>
+            <div class="prompt-text"><strong>Upgrade I'm building:</strong> ___<br><strong>What I'll change in the code:</strong> ___<br><strong>What I predict will happen:</strong> ___<br>Writing this before you touch the code forces you to actually understand what you're trying to do.</div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">Debug loop</div>
+          <div class="detail-body">
+            <ul>
+              <li>Change <strong>one thing</strong> at a time</li>
+              <li>Test immediately after each change</li>
+              <li>If it breaks, undo the last change first</li>
+              <li>Write down what you changed in your notebook</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 12 -->
+    <div class="step" id="step-12">
+      <div class="step-header" onclick="toggleStep('step-12')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-12')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">STEP 12</span>
+          <div class="step-title">Final notebook entry — close the session</div>
+          <div class="step-desc">What you built, what still needs work, what to try next time</div>
+        </div>
+        <span class="step-tag tag-write">NOTEBOOK</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="notebook-box">
+          <div class="detail-label" style="margin-bottom:8px;">Close the session properly</div>
+          <div class="notebook-prompt"><strong>Date:</strong> ___</div>
+          <div class="notebook-prompt"><strong>What I built today:</strong> ___</div>
+          <div class="notebook-prompt"><strong>What worked:</strong> ___</div>
+          <div class="notebook-prompt"><strong>What I had to fix (and how):</strong> ___</div>
+          <div class="notebook-prompt"><strong>Something I predicted wrong:</strong> ___</div>
+          <div class="notebook-prompt"><strong>Why I was wrong:</strong> ___</div>
+          <div class="notebook-prompt"><strong>Next session I want to:</strong> ___</div>
+        </div>
+        <div class="reflect-box" style="margin-top:12px;">
+          <div class="prompt-eyebrow">One more thing</div>
+          <div class="prompt-text">
+            Look back at your first prediction today — the one you wrote before your first upload.<br>
+            How close were you? What did you understand about the system that you didn't before?<br>
+            <span style="color:var(--ink3); font-size:13px;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Copilot -->
+  <div class="copilot-section">
+    <div class="copilot-header">
+      <div class="copilot-header-top">
+        <span class="copilot-eyebrow">AI Assistant</span>
+        <span class="copilot-title">The Copilot</span>
+      </div>
+      <div class="copilot-rule">
+        This tool helps you think through a problem like a smart friend, but it does not think for you. It has only four jobs. <strong>Use it when you are stuck on something specific.</strong> When your question is answered, close that chat and come back here.
+      </div>
+      <div class="copilot-mental-model">
+        <span class="model-pill active">One problem</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">One chat</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">Problem solved</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">Close chat</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">Come back here</span>
+      </div>
+    </div>
+
+    <div class="copilot-body">
+
+      <!-- Mode selector -->
+      <div class="mode-selector">
+        <div class="mode-btn" id="mode-explain" onclick="selectMode('explain')">
+          <span class="mode-btn-label">Explain code</span>
+          <span class="mode-btn-desc">What is this doing and why?</span>
+        </div>
+        <div class="mode-btn" id="mode-debug" onclick="selectMode('debug')">
+          <span class="mode-btn-label">Debug a problem</span>
+          <span class="mode-btn-desc">Something isn't working</span>
+        </div>
+        <div class="mode-btn" id="mode-next" onclick="selectMode('next')">
+          <span class="mode-btn-label">Next test</span>
+          <span class="mode-btn-desc">What should I try now?</span>
+        </div>
+        <div class="mode-btn" id="mode-checklist" onclick="selectMode('checklist')">
+          <span class="mode-btn-label">Checklist</span>
+          <span class="mode-btn-desc">Break this task into steps</span>
+        </div>
+      </div>
+
+      <!-- Explain form -->
+      <div class="copilot-form" id="form-explain">
+        <div class="form-field">
+          <label class="form-label">Which step are you on?</label>
+          <input class="form-input" id="explain-step" placeholder="For example: Step 3">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Paste the code or describe what you want explained</label>
+          <textarea class="form-textarea" id="explain-code" placeholder="For example: I don't understand what rfid.PICC_IsNewCardPresent() does"></textarea>
+          <div class="form-hint">Be specific. "Explain the whole code" is too broad. Pick one part that confused you.</div>
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('explain')">Build prompt →</button>
+      </div>
+
+      <!-- Debug form -->
+      <div class="copilot-form" id="form-debug">
+        <div class="form-field">
+          <label class="form-label">Which step are you on?</label>
+          <input class="form-input" id="debug-step" placeholder="For example: Step 3">
+        </div>
+        <div class="form-field">
+          <label class="form-label">What did you expect to happen?</label>
+          <input class="form-input" id="debug-expected" placeholder="For example: I expected the UID to print when I tap a card">
+        </div>
+        <div class="form-field">
+          <label class="form-label">What actually happened?</label>
+          <input class="form-input" id="debug-actual" placeholder="For example: Nothing printed — Serial Monitor is blank">
+        </div>
+        <div class="form-field">
+          <label class="form-label">What have you already tried?</label>
+          <textarea class="form-textarea" id="debug-tried" placeholder="For example: I checked the USB cable, I re-uploaded the code, I checked the port is COM4"></textarea>
+          <div class="form-hint">This is the most important field. The more you write here, the better the help you get.</div>
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('debug')">Build prompt →</button>
+      </div>
+
+      <!-- Next test form -->
+      <div class="copilot-form" id="form-next">
+        <div class="form-field">
+          <label class="form-label">Which step are you on?</label>
+          <input class="form-input" id="next-step" placeholder="For example: Step 8">
+        </div>
+        <div class="form-field">
+          <label class="form-label">What is working so far?</label>
+          <input class="form-input" id="next-working" placeholder="For example: Blue card triggers the green light correctly">
+        </div>
+        <div class="form-field">
+          <label class="form-label">What is not working yet?</label>
+          <input class="form-input" id="next-broken" placeholder="For example: Admin card does nothing — no lights at all">
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('next')">Build prompt →</button>
+      </div>
+
+      <!-- Checklist form -->
+      <div class="copilot-form" id="form-checklist">
+        <div class="form-field">
+          <label class="form-label">Which step are you on?</label>
+          <input class="form-input" id="checklist-step" placeholder="For example: Step 10">
+        </div>
+        <div class="form-field">
+          <label class="form-label">What task do you want broken into steps?</label>
+          <textarea class="form-textarea" id="checklist-task" placeholder="For example: I want to add a buzzer that makes a sound when I tap the admin card. I have the buzzer but I don't know where to start."></textarea>
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('checklist')">Build prompt →</button>
+      </div>
+
+      <!-- Prompt output -->
+      <div class="prompt-output" id="promptOutput">
+        <div class="prompt-output-header">
+          <div class="prompt-output-label"><span>YOUR PROMPT</span> — this is what will be sent to the AI</div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-system" id="promptSystem"></div>
+          <hr class="prompt-divider-line">
+          <div class="prompt-user" id="promptUser"></div>
+        </div>
+        <div class="prompt-actions">
+          <a class="open-claude-btn" id="openClaudeBtn" href="#" target="_blank" rel="noopener">Open in Claude →</a>
+          <button class="copy-prompt-btn" id="copyPromptBtn" onclick="copyFullPrompt()">Copy full prompt</button>
+        </div>
+        <div class="one-problem-note">
+          <strong>Important:</strong> Each problem gets its own chat. Ask your follow-up questions in the same tab that just opened — do not click "Open in Claude" again until this problem is fully solved. When it is solved, close that tab, come back here, and start fresh for the next problem.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" onclick="resetAll()">↺ Reset all checkboxes</button>
+  </div>
+
+</div>
+
+<script>
+const TOTAL_STEPS = 12;
+const STORAGE_KEY = 'rfid-progress';
+const UID_KEY = 'rfid-uids';
+
+function getState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+}
+
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function toggleCheck(id) {
+  const state = getState();
+  state[id] = !state[id];
+  saveState(state);
+  renderAll();
+}
+
+function toggleStep(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function renderAll() {
+  const state = getState();
+  let done = 0;
+
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const id = 'step-' + i;
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (state[id]) {
+      el.classList.add('done');
+      done++;
+    } else {
+      el.classList.remove('done');
+    }
+  }
+
+  // Progress bar
+  const pct = Math.round((done / TOTAL_STEPS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = done + ' / ' + TOTAL_STEPS;
+
+  // Phase labels
+  const p1done = [1,2,3,4,5].filter(i => state['step-'+i]).length;
+  const p2done = [6,7,8,9].filter(i => state['step-'+i]).length;
+  const p3done = [10,11,12].filter(i => state['step-'+i]).length;
+
+  setPhaseStyle('phase1-num', p1done, 5);
+  setPhaseStyle('phase2-num', p2done, 4);
+  setPhaseStyle('phase3-num', p3done, 3);
+}
+
+function setPhaseStyle(id, done, total) {
+  const el = document.getElementById(id);
+  if (done === total) {
+    el.className = 'phase-num complete';
+  } else if (done > 0) {
+    el.className = 'phase-num active';
+  } else {
+    el.className = 'phase-num';
+  }
+}
+
+function saveUIDs() {
+  const data = {
+    blue: document.getElementById('uid-blue').value,
+    red: document.getElementById('uid-red').value,
+    admin: document.getElementById('uid-admin').value,
+  };
+  try { localStorage.setItem(UID_KEY, JSON.stringify(data)); } catch {}
+
+  // Update status indicators
+  updateStatus('status-blue', data.blue);
+  updateStatus('status-red', data.red);
+  updateStatus('status-admin', data.admin);
+}
+
+function updateStatus(id, val) {
+  const el = document.getElementById(id);
+  if (val && val.trim().length >= 5) {
+    el.textContent = '✓';
+    el.className = 'uid-status filled';
+  } else {
+    el.textContent = '○';
+    el.className = 'uid-status empty';
+  }
+}
+
+function updateGenerateBtn() {
+  const blue = document.getElementById('uid-blue').value.trim();
+  const red = document.getElementById('uid-red').value.trim();
+  const admin = document.getElementById('uid-admin').value.trim();
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = !(blue.length >= 5 && red.length >= 5 && admin.length >= 5);
+}
+
+function uidToBytes(str) {
+  const parts = str.trim().toUpperCase().split(/\s+/);
+  return parts.map(p => '0x' + p).join(', ');
+}
+
+function generateCode() {
+  const blue = document.getElementById('uid-blue').value.trim();
+  const red = document.getElementById('uid-red').value.trim();
+  const admin = document.getElementById('uid-admin').value.trim();
+
+  const blueBytes = uidToBytes(blue);
+  const redBytes = uidToBytes(red);
+  const adminBytes = uidToBytes(admin);
+
+  const code = `#include <SPI.h>
+#include <MFRC522.h>
+
+#define SS_PIN    10
+#define RST_PIN    9
+#define GREEN_LED  3
+#define RED_LED    4
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+
+// Your real UIDs
+byte blueCard[]  = {${blueBytes}};
+byte redCard[]   = {${redBytes}};
+byte adminCard[] = {${adminBytes}};
+
+unsigned long lastTapTime = 0;
+const unsigned long cooldownMs = 1200;
+
+bool matchUID(byte *uid, byte *card, byte uidSize) {
+  for (byte i = 0; i < uidSize; i++) {
+    if (uid[i] != card[i]) return false;
+  }
+  return true;
+}
+
+void greenFlash() {
+  digitalWrite(GREEN_LED, HIGH); delay(500);
+  digitalWrite(GREEN_LED, LOW);
+}
+
+void redFlash() {
+  digitalWrite(RED_LED, HIGH); delay(500);
+  digitalWrite(RED_LED, LOW);
+}
+
+void adminPattern() {
+  for (int i = 0; i < 2; i++) {
+    digitalWrite(GREEN_LED, HIGH);
+    digitalWrite(RED_LED, HIGH);
+    delay(200);
+    digitalWrite(GREEN_LED, LOW);
+    digitalWrite(RED_LED, LOW);
+    delay(150);
+  }
+}
+
+void unknownPattern() {
+  for (int i = 0; i < 3; i++) {
+    digitalWrite(RED_LED, HIGH); delay(150);
+    digitalWrite(RED_LED, LOW);  delay(150);
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  rfid.PCD_Init();
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+  Serial.println("Card system ready. Tap a card...");
+}
+
+void loop() {
+  if (!rfid.PICC_IsNewCardPresent()) return;
+  if (!rfid.PICC_ReadCardSerial()) return;
+
+  if (millis() - lastTapTime < cooldownMs) {
+    rfid.PICC_HaltA();
+    rfid.PCD_StopCrypto1();
+    return;
+  }
+  lastTapTime = millis();
+
+  byte uidSize = rfid.uid.size;
+
+  if (matchUID(rfid.uid.uidByte, blueCard, uidSize)) {
+    Serial.println("Blue card -> green light");
+    greenFlash();
+  } else if (matchUID(rfid.uid.uidByte, redCard, uidSize)) {
+    Serial.println("Red card -> red light");
+    redFlash();
+  } else if (matchUID(rfid.uid.uidByte, adminCard, uidSize)) {
+    Serial.println("Admin card -> both lights");
+    adminPattern();
+  } else {
+    Serial.println("Unknown card -> error pattern");
+    unknownPattern();
+  }
+
+  rfid.PICC_HaltA();
+  rfid.PCD_StopCrypto1();
+}`;
+
+  document.getElementById('generated-output').textContent = code;
+  document.getElementById('generatedCode').classList.add('visible');
+  document.getElementById('generatedCode').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copyCode(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    btn.textContent = 'COPIED ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'COPY';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+function loadUIDs() {
+  try {
+    const data = JSON.parse(localStorage.getItem(UID_KEY) || '{}');
+    if (data.blue) document.getElementById('uid-blue').value = data.blue;
+    if (data.red) document.getElementById('uid-red').value = data.red;
+    if (data.admin) document.getElementById('uid-admin').value = data.admin;
+    saveUIDs();
+    updateGenerateBtn();
+  } catch {}
+}
+
+function resetAll() {
+  if (!confirm('Reset all checkboxes? Your UIDs will stay saved.')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  renderAll();
+}
+
+// ── Copilot ──────────────────────────────────────────
+const SYSTEM_PROMPT = `You are a focused learning assistant helping a child (around 10 years old) who is building an Arduino RFID smart card project. This is a learning exercise — your job is to support their thinking, not to think for them.
+
+Rules you must follow:
+- Do not write complete code solutions. Guide them toward writing it themselves.
+- Ask one clarifying question if something is unclear before answering.
+- Keep explanations short and concrete — use analogies where possible.
+- Always end your response with one question that pushes their thinking forward.
+- If they ask something outside the four allowed jobs (explain code, debug a problem, suggest the next test, make a checklist), politely redirect them back to the project.
+- When the child's question has been fully answered, explicitly tell them: "Your question is answered — go back to the dashboard and continue from where you left off." Do not keep the conversation going once the problem is solved.
+
+The project: an Arduino Uno with an RC522 RFID reader and two LEDs. Different cards trigger different light patterns. The child is learning about identity systems, permissions, hardware input, and debugging.`;
+
+let currentMode = null;
+
+function selectMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.copilot-form').forEach(f => {
+    f.classList.remove('visible');
+  });
+  document.getElementById('mode-' + mode).classList.add('selected');
+  document.getElementById('form-' + mode).classList.add('visible');
+  document.getElementById('promptOutput').classList.remove('visible');
+}
+
+function generatePrompt(mode) {
+  let userMsg = '';
+
+  if (mode === 'explain') {
+    const step = document.getElementById('explain-step').value.trim();
+    const code = document.getElementById('explain-code').value.trim();
+    if (!code) { alert('Please describe what you want explained.'); return; }
+    userMsg = `I am on ${step || 'a step in my RFID project'}.
+
+I need help understanding this part of the code:
+${code}
+
+Please explain what it does and why it matters. Do not rewrite it — just help me understand it.`;
+  }
+
+  else if (mode === 'debug') {
+    const step = document.getElementById('debug-step').value.trim();
+    const expected = document.getElementById('debug-expected').value.trim();
+    const actual = document.getElementById('debug-actual').value.trim();
+    const tried = document.getElementById('debug-tried').value.trim();
+    if (!actual) { alert('Please describe what actually happened.'); return; }
+    userMsg = `I am on ${step || 'a step in my RFID project'} and something is not working.
+
+What I expected: ${expected || '(not specified)'}
+What actually happened: ${actual}
+What I have already tried: ${tried || '(nothing yet)'}
+
+Please help me figure out what is wrong. Do not tell me the answer directly — help me find it.`;
+  }
+
+  else if (mode === 'next') {
+    const step = document.getElementById('next-step').value.trim();
+    const working = document.getElementById('next-working').value.trim();
+    const broken = document.getElementById('next-broken').value.trim();
+    if (!broken) { alert('Please describe what is not working yet.'); return; }
+    userMsg = `I am on ${step || 'a step in my RFID project'}.
+
+What is working: ${working || '(not specified)'}
+What is not working yet: ${broken}
+
+What is the smallest next thing I should test or check? Give me one specific thing to try — not a list.`;
+  }
+
+  else if (mode === 'checklist') {
+    const step = document.getElementById('checklist-step').value.trim();
+    const task = document.getElementById('checklist-task').value.trim();
+    if (!task) { alert('Please describe the task you want broken down.'); return; }
+    userMsg = `I am on ${step || 'a step in my RFID project'}.
+
+I want to do this but I am not sure where to start:
+${task}
+
+Please give me a short checklist of steps — no more than 5. Do not write any code. Just the steps in plain language.`;
+  }
+
+  // Display prompt
+  document.getElementById('promptSystem').textContent = SYSTEM_PROMPT;
+  document.getElementById('promptUser').textContent = userMsg;
+  document.getElementById('promptOutput').classList.add('visible');
+  document.getElementById('promptOutput').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  // Build Claude URL
+  const fullPrompt = SYSTEM_PROMPT + '\n\n---\n\n' + userMsg;
+  const encoded = encodeURIComponent(fullPrompt);
+  const claudeUrl = `https://claude.ai/new?q=${encoded}`;
+  document.getElementById('openClaudeBtn').href = claudeUrl;
+}
+
+function copyFullPrompt() {
+  const system = document.getElementById('promptSystem').textContent;
+  const user = document.getElementById('promptUser').textContent;
+  const full = system + '\n\n---\n\n' + user;
+  navigator.clipboard.writeText(full).then(() => {
+    const btn = document.getElementById('copyPromptBtn');
+    btn.textContent = 'Copied ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy full prompt';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// Init
+loadUIDs();
+renderAll();
+</script>
+</body>
+</html>

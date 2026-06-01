@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מערכת כרטיסי RFID חכמים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e1117;
+  --bg2: #141820;
+  --ink: #e8edf5;
+  --ink2: #a0aabb;
+  --ink3: #5a6478;
+  --card: #181d28;
+  --border: #242c3a;
+  --accent: #4d9fff;
+  --accent2: #38d9a9;
+  --green: #38d9a9;
+  --yellow: #f5c842;
+  --done: #111e1a;
+  --done-border: #1e3d30;
+  --shadow: rgba(0,0,0,0.3);
+  --code-bg: #0a0d12;
+  --code-text: #c8d8f0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Heebo', sans-serif;
+  min-height: 100vh;
+  direction: rtl;
+}
+
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+/* Header */
+.header {
+  margin-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 28px;
+}
+
+.project-label {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+
+.header h1 {
+  font-size: clamp(36px, 7vw, 62px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+
+.header h1 span { color: var(--accent); }
+
+.header-meta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.meta-pill {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--ink2);
+  background: var(--card);
+}
+
+/* Progress bar */
+.progress-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 18px 22px;
+  margin-bottom: 36px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.progress-label {
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  transition: width 0.4s ease;
+  width: 0%;
+  /* RTL: fill from right */
+  margin-right: 0;
+  margin-left: auto;
+  float: right;
+}
+
+.progress-count {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  min-width: 48px;
+  text-align: left;
+  direction: ltr;
+}
+
+/* Phase headers */
+.phase { margin-bottom: 40px; }
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.phase-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--card);
+  background: var(--ink3);
+  padding: 4px 10px;
+  border-radius: 1px;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.phase-num.active { background: var(--accent); color: var(--bg); }
+.phase-num.complete { background: var(--green); color: var(--bg); }
+
+.phase-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.phase-subtitle {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  color: var(--ink3);
+  margin-right: auto;
+  white-space: nowrap;
+}
+
+/* Step cards */
+.step {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--card);
+  margin-bottom: 10px;
+  transition: border-color 0.2s, background 0.2s;
+  overflow: hidden;
+}
+
+.step.done {
+  background: var(--done);
+  border-color: var(--done-border);
+}
+
+.step.done .step-title {
+  text-decoration: line-through;
+  color: var(--green);
+}
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.step-header:hover { background: rgba(77,159,255,0.04); }
+
+.check {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+  order: 1; /* checkmark on left in RTL = visually right */
+}
+
+.check:hover { border-color: var(--accent); }
+
+.step.done .check {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.check-mark {
+  opacity: 0;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.step.done .check-mark { opacity: 1; }
+
+.step-content { flex: 1; }
+
+.step-num-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink3);
+  margin-bottom: 3px;
+  display: block;
+  letter-spacing: 1px;
+}
+
+.step-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 3px;
+  transition: color 0.2s;
+}
+
+.step-desc {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.5;
+}
+
+.step-tag {
+  font-family: 'Heebo', sans-serif;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 1px;
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 1px;
+}
+
+.tag-key  { background: rgba(245,200,66,0.1);  color: var(--yellow); border: 1px solid rgba(245,200,66,0.25); }
+.tag-code { background: rgba(77,159,255,0.1);  color: var(--accent); border: 1px solid rgba(77,159,255,0.25); }
+.tag-write{ background: rgba(56,217,169,0.1);  color: var(--accent2);border: 1px solid rgba(56,217,169,0.25); }
+.tag-build{ background: rgba(56,217,169,0.1);  color: var(--green);  border: 1px solid rgba(56,217,169,0.25); }
+
+/* Expandable detail */
+.step-detail {
+  display: none;
+  padding: 16px 18px 18px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.step.open .step-detail { display: block; }
+
+.detail-section { margin-bottom: 14px; }
+
+.detail-label {
+  font-family: 'Heebo', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+
+.detail-body {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.7;
+}
+
+.detail-body ul { padding-right: 18px; padding-left: 0; }
+.detail-body li { margin-bottom: 4px; font-size: 14px; }
+
+/* Wiring table — always LTR */
+.wire-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  margin-top: 8px;
+  direction: ltr;
+  text-align: left;
+}
+
+.wire-table th {
+  background: var(--ink3);
+  color: var(--card);
+  padding: 8px 14px;
+  letter-spacing: 1px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.wire-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+.wire-table tr:last-child td { border-bottom: none; }
+
+.wire-pin  { color: var(--accent);  font-weight: 700; }
+.wire-arrow{ color: var(--ink3); }
+.wire-dest { color: var(--accent2); font-weight: 700; }
+
+.warn-box {
+  background: rgba(245,200,66,0.07);
+  border: 1px solid rgba(245,200,66,0.2);
+  border-right: 3px solid var(--yellow); /* RTL: accent border on right */
+  padding: 10px 14px;
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  color: #c8a830;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* Code blocks — always LTR */
+.code-block {
+  background: var(--code-bg);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 10px;
+  direction: ltr;
+}
+
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  direction: ltr;
+}
+
+.code-filename {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: rgba(200,216,240,0.6);
+  letter-spacing: 1px;
+}
+
+.copy-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--code-text);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 4px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: background 0.15s;
+}
+
+.copy-btn:hover  { background: rgba(255,255,255,0.15); }
+.copy-btn.copied { color: #7dffb3; border-color: #7dffb3; }
+
+pre.code-body {
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--code-text);
+  background: transparent;
+  white-space: pre;
+  direction: ltr;
+  text-align: left;
+}
+
+.hl-comment { color: #7a8a7a; font-style: italic; }
+.hl-string  { color: #a8d87a; }
+
+/* UID Recorder — LTR internals */
+.uid-recorder {
+  background: var(--code-bg);
+  border-radius: 3px;
+  padding: 20px;
+  margin-top: 10px;
+}
+
+.uid-recorder-title {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  color: rgba(200,216,240,0.5);
+  margin-bottom: 16px;
+}
+
+.uid-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  direction: rtl;
+}
+
+.uid-card-label {
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.uid-label-blue  { color: #88b8ff; }
+.uid-label-red   { color: #ff8888; }
+.uid-label-admin { color: #ffd878; }
+
+.uid-input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 2px;
+  padding: 9px 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: #e8ddd0;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color 0.2s;
+  direction: ltr;
+  text-align: left;
+}
+
+.uid-input:focus { border-color: rgba(255,255,255,0.3); }
+.uid-input::placeholder { color: rgba(232,221,208,0.2); }
+
+.uid-status {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  width: 30px;
+  text-align: center;
+}
+
+.uid-status.filled { color: #7dffb3; }
+.uid-status.empty  { color: rgba(232,221,208,0.2); }
+
+.generate-btn {
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.15s;
+  width: 100%;
+}
+
+.generate-btn:hover    { background: #3080e0; }
+.generate-btn:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); cursor: default; }
+
+.generated-code         { margin-top: 14px; display: none; }
+.generated-code.visible { display: block; }
+
+/* Notebook box */
+.notebook-box {
+  background: rgba(77,159,255,0.05);
+  border: 1px dashed rgba(77,159,255,0.2);
+  border-radius: 3px;
+  padding: 18px 20px;
+  margin-top: 10px;
+}
+
+.notebook-prompt {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.7;
+  margin-bottom: 4px;
+}
+
+.notebook-prompt strong { color: var(--ink); font-weight: 700; }
+
+/* Milestone */
+.milestone {
+  background: #191e28;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 14px 18px;
+  margin: 24px 0 16px;
+}
+
+.milestone-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink2);
+}
+
+.milestone-text strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+/* Expand arrow — flipped for RTL */
+.expand-arrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  flex-shrink: 0;
+  transition: transform 0.2s;
+  margin-top: 3px;
+  transform: rotate(180deg); /* points left in RTL */
+}
+
+.step.open .expand-arrow { transform: rotate(270deg); }
+
+/* Notebook intro */
+.notebook-intro {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--card);
+  margin-bottom: 40px;
+  overflow: hidden;
+}
+
+.notebook-intro-header {
+  background: var(--border);
+  padding: 14px 22px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.notebook-intro-header .eyebrow {
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.notebook-intro-header .title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.notebook-intro-body {
+  padding: 24px 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 600px) {
+  .notebook-intro-body { grid-template-columns: 1fr; }
+}
+
+.notebook-why {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.8;
+}
+
+.notebook-why p { margin-bottom: 12px; }
+.notebook-why p:last-child { margin-bottom: 0; }
+.notebook-why strong { color: var(--ink); }
+
+/* Log page — mixed direction: labels RTL, values LTR */
+.log-page {
+  background: #0a0d12;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 18px 20px 20px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 2;
+  color: var(--code-text);
+  direction: rtl;
+}
+
+.log-entry {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.log-field {
+  color: var(--ink3);
+  font-size: 11px;
+  font-family: 'Heebo', sans-serif;
+  white-space: nowrap;
+  direction: rtl;
+}
+
+.log-value {
+  color: var(--code-text);
+  direction: ltr;
+  unicode-bidi: embed;
+  font-family: 'Space Mono', monospace;
+}
+
+.log-label {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-bottom: 10px;
+  font-family: 'Heebo', sans-serif;
+}
+
+.log-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 8px 0;
+}
+
+/* Predict / reflect */
+.predict-box {
+  background: rgba(77,159,255,0.06);
+  border: 1px solid rgba(77,159,255,0.2);
+  border-right: 3px solid var(--accent);
+  border-radius: 3px;
+  padding: 13px 16px;
+  margin-top: 12px;
+}
+
+.predict-box .prompt-eyebrow {
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.predict-box .prompt-text {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.7;
+}
+
+.reflect-box {
+  background: rgba(56,217,169,0.06);
+  border: 1px solid rgba(56,217,169,0.2);
+  border-right: 3px solid var(--green);
+  border-radius: 3px;
+  padding: 13px 16px;
+  margin-top: 12px;
+}
+
+.reflect-box .prompt-eyebrow {
+  font-family: 'Heebo', sans-serif;
+  font-size: 13px;
+  color: var(--green);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.reflect-box .prompt-text {
+  font-size: 15px;
+  color: var(--ink2);
+  line-height: 1.7;
+}
+
+/* Reset */
+.reset-wrap {
+  text-align: center;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.reset-btn {
+  font-family: 'Heebo', sans-serif;
+  font-size: 12px;
+  color: var(--ink3);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.reset-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── AI Copilot ───────────────────────────────────── */
+.copilot-section {
+  margin-top: 48px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.copilot-header { background: var(--card); padding: 20px 24px; border-bottom: 1px solid var(--border); }
+.copilot-header-top { display: flex; align-items: baseline; gap: 16px; margin-bottom: 10px; }
+.copilot-eyebrow { font-family: 'Heebo', sans-serif; font-size: 13px; color: var(--accent); }
+.copilot-title { font-size: 18px; font-weight: 700; color: var(--ink); }
+.copilot-rule { font-size: 15px; color: var(--ink); line-height: 1.7; max-width: 620px; }
+.copilot-rule strong { color: var(--ink); }
+.copilot-mental-model { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; flex-direction: row-reverse; }
+.model-pill { font-family: 'Heebo', sans-serif; font-size: 13px; padding: 8px 14px; border-radius: 2px; }
+.model-pill.active { background: rgba(77,159,255,0.1); border: 1px solid rgba(77,159,255,0.25); color: var(--accent); }
+.model-pill.separator { color: var(--ink3); background: none; border: none; padding: 6px 4px; transform: scaleX(-1); }
+.copilot-body { padding: 24px; background: var(--bg); }
+.mode-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
+@media (max-width: 600px) { .mode-selector { grid-template-columns: repeat(2, 1fr); } }
+.mode-btn { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 12px 10px; cursor: pointer; text-align: center; transition: border-color 0.15s, background 0.15s; }
+.mode-btn:hover { border-color: var(--accent); background: rgba(77,159,255,0.05); }
+.mode-btn.selected { border-color: var(--accent); background: rgba(77,159,255,0.1); }
+.mode-btn-label { font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 600; color: var(--ink); display: block; margin-bottom: 3px; }
+.mode-btn.selected .mode-btn-label { color: var(--accent); }
+.mode-btn-desc { font-family: 'Heebo', sans-serif; font-size: 11px; color: var(--ink3); line-height: 1.4; }
+.copilot-form { display: none; }
+.copilot-form.visible { display: block; }
+.form-field { margin-bottom: 14px; }
+.form-label { font-family: 'Heebo', sans-serif; font-size: 11px; color: var(--ink3); display: block; margin-bottom: 6px; }
+.form-input, .form-textarea { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 10px 12px; font-family: 'Heebo', sans-serif; font-size: 15px; color: var(--ink); outline: none; transition: border-color 0.2s; resize: none; direction: rtl; }
+.form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--ink3); }
+.form-textarea { min-height: 80px; line-height: 1.6; }
+.form-hint { font-family: 'Heebo', sans-serif; font-size: 11px; color: var(--ink3); margin-top: 5px; line-height: 1.5; }
+.prompt-output { display: none; margin-top: 20px; }
+.prompt-output.visible { display: block; }
+.prompt-output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.prompt-output-label { font-family: 'Heebo', sans-serif; font-size: 11px; color: var(--ink3); }
+.prompt-output-label span { color: var(--accent); margin-left: 8px; }
+.prompt-box { background: var(--code-bg); border: 1px solid var(--border); border-radius: 2px; padding: 16px 18px; font-family: 'Space Mono', monospace; font-size: 13px; line-height: 1.8; color: var(--code-text); white-space: pre-wrap; word-break: break-word; direction: ltr; text-align: left; }
+.prompt-system { color: var(--ink3); }
+.prompt-divider-line { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+.prompt-user { color: var(--code-text); }
+.prompt-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; flex-direction: row-reverse; }
+.open-claude-btn { font-family: 'Heebo', sans-serif; font-size: 13px; background: var(--accent); color: var(--bg); border: none; padding: 10px 18px; border-radius: 2px; cursor: pointer; font-weight: 700; transition: background 0.15s; text-decoration: none; display: inline-block; }
+.open-claude-btn:hover { background: #3080e0; }
+.copy-prompt-btn { font-family: 'Heebo', sans-serif; font-size: 13px; background: none; color: var(--ink2); border: 1px solid var(--border); padding: 10px 18px; border-radius: 2px; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.copy-prompt-btn:hover { border-color: var(--accent); color: var(--accent); }
+.copy-prompt-btn.copied { color: var(--green); border-color: var(--green); }
+.generate-prompt-btn { font-family: 'Heebo', sans-serif; font-size: 12px; background: rgba(77,159,255,0.1); color: var(--accent); border: 1px solid rgba(77,159,255,0.3); padding: 10px 18px; border-radius: 2px; cursor: pointer; transition: background 0.15s; margin-top: 4px; }
+.generate-prompt-btn:hover { background: rgba(77,159,255,0.18); }
+.one-problem-note { background: rgba(245,200,66,0.07); border: 1px solid rgba(245,200,66,0.2); border-right: 3px solid var(--yellow); border-radius: 2px; padding: 12px 16px; font-size: 15px; color: var(--ink2); line-height: 1.65; margin-top: 14px; }
+.one-problem-note strong { color: var(--yellow); }
+
+@media (max-width: 600px) {
+  .header h1 { letter-spacing: -0.5px; }
+  .phase-subtitle { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="project-label">קובץ פרויקט — אלקטרוניקה</div>
+    <h1>מערכת כרטיסים<br><span>חכמים RFID</span></h1>
+    <div class="header-meta">
+      <span class="meta-pill">Arduino + RC522</span>
+      <span class="meta-pill">חומרה + קוד</span>
+      <span class="meta-pill">פרויקט אחד. בלי חשבונות.</span>
+    </div>
+  </header>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <span class="progress-label">התקדמות בסשן</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-count" id="progressCount">0 / 12</span>
+  </div>
+
+  <!-- Notebook Intro -->
+  <div class="notebook-intro">
+    <div class="notebook-intro-header">
+      <span class="eyebrow">לפני שמתחילים</span>
+      <span class="title">מחברת המעבדה שלך</span>
+    </div>
+    <div class="notebook-intro-body">
+      <div class="notebook-why">
+        <p>מהנדסים רבים כותבים הכל בטייפ — הערות, דוחות תקלות, שיחות עם עמיתים וכלי AI. ככה עובד העולם שלנו. אבל כשרוצים ללמוד מידע מורכב, כתיבה ביד היא דרך מצוינת לעשות זאת.</p>
+        <p><strong>כתיבה ביד מאטה את החשיבה בצורה שימושית:</strong> היא עוזרת ללמוד דברים חדשים בעומק רב יותר, ותעזור לך לזכור מה למדת לאורך זמן.</p>
+        <p>במחברת המעבדה שלך תרשום את התהליך שמדענים ומהנדסים עושים כשהם חוקרים מערכת: <strong>תחזית ← בדיקה ← תצפית ← תיקון.</strong></p>
+      </div>
+      <div>
+        <div class="log-label">דוגמה לרשומה</div>
+        <div class="log-page">
+          <div class="log-entry"><span class="log-field">תאריך: </span><span class="log-value">יום שני, 12 במאי</span></div>
+          <div class="log-entry"><span class="log-field">מטרה: </span><span class="log-value">לגרום לקורא לזהות כרטיס</span></div>
+          <hr class="log-divider">
+          <div class="log-entry"><span class="log-field">תחזית: </span><span class="log-value">UID יודפס כשאקיש</span></div>
+          <div class="log-entry"><span class="log-field">שיניתי: </span><span class="log-value">חיברתי <span dir="ltr">SDA→D10</span>, העליתי קוד</span></div>
+          <div class="log-entry"><span class="log-field">תוצאה: </span><span class="log-value">לא הודפס כלום — פורט לא נכון</span></div>
+          <div class="log-entry"><span class="log-field">תיקון: </span><span class="log-value">החלפתי ל-<span dir="ltr">COM4</span>, ניסיתי שוב</span></div>
+          <div class="log-entry"><span class="log-field">תוצאה 2: </span><span class="log-value"><span dir="ltr">A3 7F 21 9B</span> — עבד</span></div>
+          <hr class="log-divider">
+          <div class="log-entry"><span class="log-field">הבא: </span><span class="log-value">לרשום UIDs של כרטיס אדום ומנהל</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num" id="phase1-num">PHASE 1</span>
+      <span class="phase-title">גורמים לקורא לעבוד</span>
+      <span class="phase-subtitle">שלבים 1–5</span>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-text">
+        <strong>אבן דרך ראשונה: UID של כרטיס אחד מודפס ב-Serial Monitor</strong>
+        עדיין לא צריך לדאוג לנורות. הדפסת ה-UID היא ההוכחה שהפרויקט חי.
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step" id="step-1">
+      <div class="step-header" onclick="toggleStep('step-1')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-1')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 01</span>
+          <div class="step-title">חיבור קורא ה-RC522</div>
+          <div class="step-desc">חבר את הקורא ל-Arduino בלבד — בלי נורות עדיין</div>
+        </div>
+        <span class="step-tag tag-build">בנייה</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">חיווט</div>
+          <table class="wire-table">
+            <tr><th>פין RC522</th><th></th><th>פין Arduino</th></tr>
+            <tr><td class="wire-pin">SDA</td><td class="wire-arrow">→</td><td class="wire-dest">D10</td></tr>
+            <tr><td class="wire-pin">SCK</td><td class="wire-arrow">→</td><td class="wire-dest">D13</td></tr>
+            <tr><td class="wire-pin">MOSI</td><td class="wire-arrow">→</td><td class="wire-dest">D11</td></tr>
+            <tr><td class="wire-pin">MISO</td><td class="wire-arrow">→</td><td class="wire-dest">D12</td></tr>
+            <tr><td class="wire-pin">RST</td><td class="wire-arrow">→</td><td class="wire-dest">D9</td></tr>
+            <tr><td class="wire-pin">GND</td><td class="wire-arrow">→</td><td class="wire-dest">GND</td></tr>
+            <tr><td class="wire-pin">3.3V</td><td class="wire-arrow">→</td><td class="wire-dest">3.3V</td></tr>
+            <tr><td class="wire-pin">IRQ</td><td class="wire-arrow">→</td><td class="wire-dest">השאר ריק</td></tr>
+          </table>
+          <div class="warn-box">השתמש ב-3.3V — לא 5V. שימוש ב-5V עלול לשרוף את הקורא.</div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">שיטת עבודה</div>
+          <div class="detail-body">
+            <ul>
+              <li>חבר חוט אחד בכל פעם</li>
+              <li>אמור את שם הפין בקול לפני החיבור</li>
+              <li>בדוק מול הטבלה אחרי כל חוט</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step" id="step-2">
+      <div class="step-header" onclick="toggleStep('step-2')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-2')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 02</span>
+          <div class="step-title">התקנת ספריית MFRC522</div>
+          <div class="step-desc">Arduino IDE ← Library Manager ← חפש MFRC522</div>
+        </div>
+        <span class="step-tag tag-code">קוד</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">איך מתקינים</div>
+          <div class="detail-body">
+            <ul>
+              <li>פתח את Arduino IDE</li>
+              <li>לך ל: <strong>Sketch → Include Library → Manage Libraries</strong></li>
+              <li>חפש: <strong>MFRC522</strong></li>
+              <li>התקן את הגרסה של <strong>Miguel Balboa</strong></li>
+              <li>אם sketch פתוח — סגור ופתח מחדש</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step" id="step-3">
+      <div class="step-header" onclick="toggleStep('step-3')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-3')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 03</span>
+          <div class="step-title">העלאת <code style="font-family:'Space Mono',monospace; font-size:12px; direction:ltr; unicode-bidi:embed;">01_UID_Reader.ino</code></div>
+          <div class="step-desc">קוד ראשון — רק קורא מזהי כרטיסים, שום דבר אחר</div>
+        </div>
+        <span class="step-tag tag-code">קוד</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">הקוד</div>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-filename">01_UID_Reader.ino</span>
+              <button class="copy-btn" onclick="copyCode('uid-reader-code', this)">COPY</button>
+            </div>
+            <pre class="code-body" id="uid-reader-code"><span class="hl-comment">// Step 1 code: reads RFID card UIDs and prints them</span>
+<span class="hl-comment">// Open Serial Monitor at 9600 baud after uploading</span>
+
+#include &lt;SPI.h&gt;
+#include &lt;MFRC522.h&gt;
+
+#define SS_PIN  10
+#define RST_PIN  9
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  rfid.PCD_Init();
+  Serial.println(<span class="hl-string">"Tap a card..."</span>);
+}
+
+void loop() {
+  if (!rfid.PICC_IsNewCardPresent()) return;
+  if (!rfid.PICC_ReadCardSerial()) return;
+
+  Serial.print(<span class="hl-string">"UID: "</span>);
+  for (byte i = 0; i &lt; rfid.uid.size; i++) {
+    Serial.print(rfid.uid.uidByte[i], HEX);
+    Serial.print(<span class="hl-string">" "</span>);
+  }
+  Serial.println();
+
+  rfid.PICC_HaltA();
+  rfid.PCD_StopCrypto1();
+}</pre>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">לפני ההעלאה</div>
+          <div class="predict-box">
+            <div class="prompt-eyebrow">כתוב במחברת קודם</div>
+            <div class="prompt-text"><strong>תחזית:</strong> כשאקיש על כרטיס, אני חושב שאראה _____ ב-Serial Monitor.<br>כתוב לפני ההעלאה. עוד מעט תגלה אם צדקת.</div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">אחרי ההעלאה</div>
+          <div class="detail-body">
+            פתח את <strong>Serial Monitor</strong> (ב-Arduino IDE למעלה, או Ctrl+Shift+M). קבע baud rate ל-<strong>9600</strong>. הקש על כרטיס — אמורה להופיע UID כמו: <code style="font-family:'Space Mono',monospace; font-size:12px; color:var(--accent); direction:ltr; unicode-bidi:embed;">A3 7F 21 9B</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step" id="step-4">
+      <div class="step-header" onclick="toggleStep('step-4')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-4')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 04</span>
+          <div class="step-title">הקש על כל כרטיס — רשום את ה-UIDs כאן</div>
+          <div class="step-desc">הקלד מה שמופיע ב-Serial Monitor. תצטרך אותם בשלב הבא.</div>
+        </div>
+        <span class="step-tag tag-key">שלב מפתח</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="uid-recorder">
+          <div class="uid-recorder-title">רשמקול UIDs</div>
+          <div class="uid-row">
+            <span class="uid-card-label uid-label-blue">כרטיס כחול</span>
+            <input class="uid-input" id="uid-blue" placeholder="A3 7F 21 9B" oninput="saveUIDs(); updateGenerateBtn()" maxlength="11">
+            <span class="uid-status" id="status-blue">○</span>
+          </div>
+          <div class="uid-row">
+            <span class="uid-card-label uid-label-red">כרטיס אדום</span>
+            <input class="uid-input" id="uid-red" placeholder="91 22 AB 03" oninput="saveUIDs(); updateGenerateBtn()" maxlength="11">
+            <span class="uid-status" id="status-red">○</span>
+          </div>
+          <div class="uid-row">
+            <span class="uid-card-label uid-label-admin">כרטיס מנהל</span>
+            <input class="uid-input" id="uid-admin" placeholder="FF 01 CC 44" oninput="saveUIDs(); updateGenerateBtn()" maxlength="11">
+            <span class="uid-status" id="status-admin">○</span>
+          </div>
+          <button class="generate-btn" id="generateBtn" onclick="generateCode()" disabled>← צור קוד מערכת הכרטיסים</button>
+          <div class="generated-code" id="generatedCode">
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-filename">02_Card_System.ino — with your real UIDs</span>
+                <button class="copy-btn" onclick="copyCode('generated-output', this)">COPY</button>
+              </div>
+              <pre class="code-body" id="generated-output"></pre>
+            </div>
+          </div>
+        </div>
+        <div class="notebook-box" style="margin-top:12px;">
+          <div class="detail-label" style="margin-bottom:6px;">כתוב גם במחברת</div>
+          <div class="notebook-prompt">רשום: <strong>UID כרטיס כחול: ___</strong> / <strong>UID כרטיס אדום: ___</strong> / <strong>UID כרטיס מנהל: ___</strong></div>
+          <div class="notebook-prompt" style="font-size:13px; color:var(--ink3); margin-top:4px;">המחברת היא מערכת גיבוי: אם הדף הזה יתאפס, לא תאבד את ה-UIDs שלך.</div>
+        </div>
+        <div class="reflect-box" style="margin-top:12px;">
+          <div class="prompt-eyebrow">תגובה — כתוב במחברת</div>
+          <div class="prompt-text">
+            האם התחזית שלך התאימה למה שקרה?<br>
+            אם לא — מה היה שונה, ולמה לדעתך?<br>
+            <span style="color:var(--ink3); font-size:13px;">המטרה שלך היא להתנסות וללמוד, לא לנבא נכון 100%.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step" id="step-5">
+      <div class="step-header" onclick="toggleStep('step-5')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-5')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 05</span>
+          <div class="step-title">כתוב הערות סשן במחברת</div>
+          <div class="step-desc">תאריך, מה ניסית, מה עבד, מה נשבר, צעד הבא</div>
+        </div>
+        <span class="step-tag tag-write">מחברת</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="notebook-box">
+          <div class="detail-label" style="margin-bottom:8px;">כתוב בעמוד הראשון</div>
+          <div class="notebook-prompt"><strong>פרויקט:</strong> מערכת כרטיסי RFID חכמים</div>
+          <div class="notebook-prompt"><strong>מטרה היום:</strong> לגרום לקורא RFID לזהות כרטיס</div>
+          <div class="notebook-prompt"><strong>מה חיברתי:</strong> SDA, SCK, MOSI, MISO, RST, 3.3V, GND</div>
+          <div class="notebook-prompt"><strong>בדיקה ראשונה:</strong> העלאת 01_UID_Reader.ino</div>
+          <div class="notebook-prompt"><strong>אם עובד, אמור לראות:</strong> UID ב-Serial Monitor</div>
+          <div class="notebook-prompt" style="margin-top:10px;"><strong>אחרי הבדיקה, גם כתוב:</strong></div>
+          <div class="notebook-prompt">מה קרה? / מה בלבל אותי? / מה לנסות הלאה?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num" id="phase2-num">PHASE 2</span>
+      <span class="phase-title">מוסיפים נורות. גורמים לכרטיסים לעשות דברים.</span>
+      <span class="phase-subtitle">שלבים 6–9</span>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-text">
+        <strong>אבן דרך שנייה: 2+ כרטיסים מפעילים את הנורה הנכונה</strong>
+        התחל שלב זה רק אחרי שהקורא מדפיס UIDs ויש לך אותם רשומים.
+      </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step" id="step-6">
+      <div class="step-header" onclick="toggleStep('step-6')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-6')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 06</span>
+          <div class="step-title">חיבור הנורות</div>
+          <div class="step-desc">ירוקה → פין 3, אדומה → פין 4, כל אחת עם נגד</div>
+        </div>
+        <span class="step-tag tag-build">בנייה</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">חיווט נורות</div>
+          <table class="wire-table">
+            <tr><th>נורה</th><th></th><th>חיבור</th></tr>
+            <tr><td class="wire-pin">Green (+)</td><td class="wire-arrow">→</td><td class="wire-dest">Pin 3 via resistor</td></tr>
+            <tr><td class="wire-pin">Green (−)</td><td class="wire-arrow">→</td><td class="wire-dest">GND</td></tr>
+            <tr><td class="wire-pin">Red (+)</td><td class="wire-arrow">→</td><td class="wire-dest">Pin 4 via resistor</td></tr>
+            <tr><td class="wire-pin">Red (−)</td><td class="wire-arrow">→</td><td class="wire-dest">GND</td></tr>
+          </table>
+          <div class="warn-box">רגל ארוכה = חיובי. רגל קצרה = שלילי. אם לא נדלקת — נסה להפוך.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step" id="step-7">
+      <div class="step-header" onclick="toggleStep('step-7')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-7')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 07</span>
+          <div class="step-title">העלאת קוד מערכת הכרטיסים</div>
+          <div class="step-desc">השתמש בקוד שנוצר בשלב 4 (ה-UIDs האמיתיים כבר בפנים)</div>
+        </div>
+        <span class="step-tag tag-code">קוד</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">לפני ההעלאה</div>
+          <div class="predict-box">
+            <div class="prompt-eyebrow">כתוב במחברת קודם</div>
+            <div class="prompt-text"><strong>תחזית:</strong> כשאקיש על הכרטיס הכחול, אני חושב שיקרה _____. כשאקיש על כרטיס לא מוכר, אני חושב שיקרה _____.<br>תתחייב לפני הבדיקה. אתה בונה מודל של איך המערכת עובדת.</div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">הוראות</div>
+          <div class="detail-body">
+            <ul>
+              <li>חזור לשלב 4 והעתק את הקוד שנוצר</li>
+              <li>פתח Arduino IDE — צור sketch חדש</li>
+              <li>הדבק את הקוד</li>
+              <li>העלה ל-Arduino</li>
+              <li>פתח Serial Monitor (9600 baud)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">מה אמור להופיע</div>
+          <div class="detail-body" dir="ltr" style="text-align:left;">
+            Blue card tap → green light + "Blue card → green light"<br>
+            Red card tap → red light<br>
+            Admin card tap → both lights flash<br>
+            Unknown card → red blinks 3× fast
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step" id="step-8">
+      <div class="step-header" onclick="toggleStep('step-8')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-8')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 08</span>
+          <div class="step-title">בדוק את ארבעת הכרטיסים</div>
+          <div class="step-desc">כחול, אדום, מנהל, וכרטיס לא מוכר</div>
+        </div>
+        <span class="step-tag tag-key">שלב מפתח</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">רשימת בדיקות</div>
+          <div class="detail-body">
+            <ul>
+              <li>☐ כרטיס כחול → נורה ירוקה</li>
+              <li>☐ כרטיס אדום → נורה אדומה</li>
+              <li>☐ כרטיס מנהל → שתי הנורות מהבהבות</li>
+              <li>☐ כרטיס לא מוכר → הבהוב שגיאה (3× אדום מהיר)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">אם משהו לא עובד</div>
+          <div class="detail-body">
+            <ul>
+              <li>כרטיס לא מזוהה → בדוק חוטי SDA ו-RST</li>
+              <li>כרטיס לא נכון מופעל → UID בקוד לא תואם — חזור לשלב 4</li>
+              <li>נורה לא נדלקת → בדוק נגד, מספר פין, נסה להפוך נורה</li>
+              <li>כלום לא קורה → בדוק 3.3V ולא 5V</li>
+            </ul>
+          </div>
+        </div>
+        <div class="reflect-box">
+          <div class="prompt-eyebrow">תגובה — כתוב במחברת</div>
+          <div class="prompt-text">
+            חזור לתחזית שלך. מה התאים? מה לא?<br>
+            לכל מה שלא עבד: <strong>מה הייתה הסיבה האמיתית?</strong><br>
+            כתוב: <em>חשבתי ש___ יקרה. מה שבאמת קרה היה ___. הסיבה הייתה ___.</em><br>
+            <span style="color:var(--ink3); font-size:13px;">הרשומה הזו שימושית יותר מכל מדריך. היא ספציפית לבנייה שלך.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="step" id="step-9">
+      <div class="step-header" onclick="toggleStep('step-9')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-9')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 09</span>
+          <div class="step-title">כתוב הערות סשן — מה עבד, מה נשבר</div>
+          <div class="step-desc">לפני שממשיכים, כתוב</div>
+        </div>
+        <span class="step-tag tag-write">מחברת</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="notebook-box">
+          <div class="notebook-prompt"><strong>כתוב:</strong> מה בדקתי → מה קרה → מה נאלצתי לתקן → מה עובד עכשיו</div>
+          <div class="notebook-prompt" style="margin-top:8px; color:var(--ink3); font-size:14px;">ככל שיהיה ספציפי יותר, כך יהיה שימושי יותר. "נורה לא עבדה → נגד בשורה לא נכונה → הזזתי → תוקן" — זו רשומה אמיתית.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <span class="phase-num" id="phase3-num">PHASE 3</span>
+      <span class="phase-title">משפרים</span>
+      <span class="phase-subtitle">שלבים 10–12</span>
+    </div>
+
+    <div class="milestone">
+      <div class="milestone-text">
+        <strong>אבן דרך שלישית: שדרוג אחד אמיתי עובד</strong>
+        פתח שלב זה רק אחרי שסיימת את שלב 2 לגמרי. שיפור אחד נחשב. לא צריך את כולם.
+      </div>
+    </div>
+
+    <!-- Step 10 -->
+    <div class="step" id="step-10">
+      <div class="step-header" onclick="toggleStep('step-10')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-10')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 10</span>
+          <div class="step-title">בחר שדרוג אחד לבנות</div>
+          <div class="step-desc">בחר אחד — לא את כולם</div>
+        </div>
+        <span class="step-tag tag-build">בנייה</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">שדרוגים קלים</div>
+          <div class="detail-body">
+            <ul>
+              <li>הוסף כרטיס שלישי אמיתי עם התנהגות משלו</li>
+              <li>הדפס את שם הכרטיס (לא רק הפעולה) ב-Serial Monitor</li>
+              <li>שנה את כרטיס המנהל לתבנית ארוכה יותר</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">שדרוגים בינוניים</div>
+          <div class="detail-body">
+            <ul>
+              <li>הוסף ממ"ר לפידבק קולי</li>
+              <li>הוסף המתנה (כרטיס לא יכול להפעיל פעמיים מהר מדי)</li>
+              <li>תבנית נורות שונה לכל כרטיס</li>
+            </ul>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">שדרוגים קשים (אחר כך)</div>
+          <div class="detail-body">
+            <ul>
+              <li>בנה מערכת יתרה — לכל כרטיס יש מונה</li>
+              <li>חסום כרטיס כשהיתרה מגיעה לאפס</li>
+              <li>בנה משהו שנפתח פיזית רק לכרטיס הנכון</li>
+            </ul>
+          </div>
+        </div>
+        <div class="warn-box" style="border-right-color:var(--accent); border-left:none; color:var(--ink2); background:rgba(77,159,255,0.06);">
+          כלל: אל תתחיל רעיון חדש עד שהנוכחי עובד. שדרוג אחד. גרום לו לעבוד. אז בחר את הבא.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 11 -->
+    <div class="step" id="step-11">
+      <div class="step-header" onclick="toggleStep('step-11')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-11')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 11</span>
+          <div class="step-title">בנה ובדוק את השדרוג</div>
+          <div class="step-desc">שנה את הקוד. העלה. בדוק. תקן אם נשבר.</div>
+        </div>
+        <span class="step-tag tag-code">קוד</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="detail-section">
+          <div class="detail-label">לפני שמתחילים</div>
+          <div class="predict-box">
+            <div class="prompt-eyebrow">כתוב במחברת קודם</div>
+            <div class="prompt-text"><strong>השדרוג שאני בונה:</strong> ___<br><strong>מה אשנה בקוד:</strong> ___<br><strong>מה אני מנבא שיקרה:</strong> ___<br>כתיבה לפני שנוגעים בקוד מכריחה אותך להבין מה אתה מנסה לעשות.</div>
+          </div>
+        </div>
+        <div class="detail-section">
+          <div class="detail-label">לולאת דיבאג</div>
+          <div class="detail-body">
+            <ul>
+              <li>שנה <strong>דבר אחד</strong> בכל פעם</li>
+              <li>בדוק מיד אחרי כל שינוי</li>
+              <li>אם נשבר — בטל קודם את השינוי האחרון</li>
+              <li>כתוב במחברת מה שינית</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 12 -->
+    <div class="step" id="step-12">
+      <div class="step-header" onclick="toggleStep('step-12')">
+        <div class="check" onclick="event.stopPropagation(); toggleCheck('step-12')"><span class="check-mark">✓</span></div>
+        <div class="step-content">
+          <span class="step-num-badge">שלב 12</span>
+          <div class="step-title">רשומת מחברת סופית — סגירת הסשן</div>
+          <div class="step-desc">מה בנית, מה עוד צריך עבודה, מה לנסות בפעם הבאה</div>
+        </div>
+        <span class="step-tag tag-write">מחברת</span>
+        <span class="expand-arrow">▶</span>
+      </div>
+      <div class="step-detail">
+        <div class="notebook-box">
+          <div class="detail-label" style="margin-bottom:8px;">סגור את הסשן כמו שצריך</div>
+          <div class="notebook-prompt"><strong>תאריך:</strong> ___</div>
+          <div class="notebook-prompt"><strong>מה בניתי היום:</strong> ___</div>
+          <div class="notebook-prompt"><strong>מה עבד:</strong> ___</div>
+          <div class="notebook-prompt"><strong>מה נאלצתי לתקן (ואיך):</strong> ___</div>
+          <div class="notebook-prompt"><strong>משהו שניבאתי לא נכון:</strong> ___</div>
+          <div class="notebook-prompt"><strong>למה טעיתי:</strong> ___</div>
+          <div class="notebook-prompt"><strong>בסשן הבא אני רוצה:</strong> ___</div>
+        </div>
+        <div class="reflect-box" style="margin-top:12px;">
+          <div class="prompt-eyebrow">עוד דבר אחד</div>
+          <div class="prompt-text">
+            חזור לתחזית הראשונה שלך היום — זו שכתבת לפני ההעלאה הראשונה.<br>
+            כמה היית קרוב? מה הבנת על המערכת שלא ידעת קודם?<br>
+            <span style="color:var(--ink3); font-size:13px;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Copilot -->
+  <div class="copilot-section">
+    <div class="copilot-header">
+      <div class="copilot-header-top">
+        <span class="copilot-eyebrow">עוזר AI</span>
+        <span class="copilot-title">הקופילוט</span>
+      </div>
+      <div class="copilot-rule">
+        הכלי הזה עוזר לך לחשוב דרך בעיה כמו חבר חכם, אבל הוא לא חושב במקומך. יש לו רק ארבעה תפקידים. <strong>השתמש בו כשאתה תקוע במשהו ספציפי.</strong> כשהשאלה נענית — סגור את הצ'אט וחזור לכאן.
+      </div>
+      <div class="copilot-mental-model">
+        <span class="model-pill active">בעיה אחת</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">צ'אט אחד</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">הבעיה נפתרת</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">סגור צ'אט</span>
+        <span class="model-pill separator">→</span>
+        <span class="model-pill active">חזור לכאן</span>
+      </div>
+    </div>
+
+    <div class="copilot-body">
+      <div class="mode-selector">
+        <div class="mode-btn" id="mode-explain" onclick="selectMode('explain')">
+          <span class="mode-btn-label">הסבר קוד</span>
+          <span class="mode-btn-desc">מה זה עושה ולמה?</span>
+        </div>
+        <div class="mode-btn" id="mode-debug" onclick="selectMode('debug')">
+          <span class="mode-btn-label">דיבאג בעיה</span>
+          <span class="mode-btn-desc">משהו לא עובד</span>
+        </div>
+        <div class="mode-btn" id="mode-next" onclick="selectMode('next')">
+          <span class="mode-btn-label">בדיקה הבאה</span>
+          <span class="mode-btn-desc">מה כדאי לנסות עכשיו?</span>
+        </div>
+        <div class="mode-btn" id="mode-checklist" onclick="selectMode('checklist')">
+          <span class="mode-btn-label">רשימת משימות</span>
+          <span class="mode-btn-desc">פרק את המשימה לשלבים</span>
+        </div>
+      </div>
+
+      <!-- Explain form -->
+      <div class="copilot-form" id="form-explain">
+        <div class="form-field">
+          <label class="form-label">באיזה שלב אתה?</label>
+          <input class="form-input" id="explain-step" placeholder="לדוגמה: שלב 3">
+        </div>
+        <div class="form-field">
+          <label class="form-label">הדבק את הקוד או תאר מה אתה רוצה שיוסבר</label>
+          <textarea class="form-textarea" id="explain-code" placeholder="לדוגמה: לא מבין מה rfid.PICC_IsNewCardPresent() עושה"></textarea>
+          <div class="form-hint">היה ספציפי. "הסבר את כל הקוד" זה רחב מדי. בחר חלק אחד שבלבל אותך.</div>
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('explain')">← בנה פרומפט</button>
+      </div>
+
+      <!-- Debug form -->
+      <div class="copilot-form" id="form-debug">
+        <div class="form-field">
+          <label class="form-label">באיזה שלב אתה?</label>
+          <input class="form-input" id="debug-step" placeholder="לדוגמה: שלב 3">
+        </div>
+        <div class="form-field">
+          <label class="form-label">מה ציפית שיקרה?</label>
+          <input class="form-input" id="debug-expected" placeholder="לדוגמה: ציפיתי שה-UID יודפס ב-Serial Monitor כשאקיש על כרטיס">
+        </div>
+        <div class="form-field">
+          <label class="form-label">מה בפועל קרה?</label>
+          <input class="form-input" id="debug-actual" placeholder="לדוגמה: לא הודפס כלום — ה-Serial Monitor ריק">
+        </div>
+        <div class="form-field">
+          <label class="form-label">מה כבר ניסית?</label>
+          <textarea class="form-textarea" id="debug-tried" placeholder="לדוגמה: בדקתי את כבל ה-USB, העליתי מחדש את הקוד, בדקתי שהפורט הוא COM4"></textarea>
+          <div class="form-hint">זה השדה הכי חשוב. ככל שתכתוב יותר — כך תקבל עזרה טובה יותר.</div>
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('debug')">← בנה פרומפט</button>
+      </div>
+
+      <!-- Next test form -->
+      <div class="copilot-form" id="form-next">
+        <div class="form-field">
+          <label class="form-label">באיזה שלב אתה?</label>
+          <input class="form-input" id="next-step" placeholder="לדוגמה: שלב 8">
+        </div>
+        <div class="form-field">
+          <label class="form-label">מה עובד עד עכשיו?</label>
+          <input class="form-input" id="next-working" placeholder="לדוגמה: הכרטיס הכחול מפעיל את הנורה הירוקה בצורה נכונה">
+        </div>
+        <div class="form-field">
+          <label class="form-label">מה עדיין לא עובד?</label>
+          <input class="form-input" id="next-broken" placeholder="לדוגמה: כרטיס המנהל לא עושה כלום — לא נורות, לא פלט ב-Serial Monitor">
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('next')">← בנה פרומפט</button>
+      </div>
+
+      <!-- Checklist form -->
+      <div class="copilot-form" id="form-checklist">
+        <div class="form-field">
+          <label class="form-label">באיזה שלב אתה?</label>
+          <input class="form-input" id="checklist-step" placeholder="לדוגמה: שלב 10">
+        </div>
+        <div class="form-field">
+          <label class="form-label">איזו משימה תרצה לפרק לשלבים?</label>
+          <textarea class="form-textarea" id="checklist-task" placeholder="לדוגמה: אני רוצה להוסיף ממ'ר שישמיע קול כשאקיש על כרטיס המנהל. יש לי רכיב ממ'ר אבל לא יודע מאיפה להתחיל."></textarea>
+        </div>
+        <button class="generate-prompt-btn" onclick="generatePrompt('checklist')">← בנה פרומפט</button>
+      </div>
+
+      <!-- Prompt output -->
+      <div class="prompt-output" id="promptOutput">
+        <div class="prompt-output-header">
+          <div class="prompt-output-label"><span>הפרומפט שלך</span> — זה מה שיישלח ל-AI</div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-system" id="promptSystem"></div>
+          <hr class="prompt-divider-line">
+          <div class="prompt-user" id="promptUser"></div>
+        </div>
+        <div class="prompt-actions">
+          <a class="open-claude-btn" id="openClaudeBtn" href="#" target="_blank" rel="noopener">← פתח ב-Claude</a>
+          <button class="copy-prompt-btn" id="copyPromptBtn" onclick="copyFullPrompt()">העתק פרומפט מלא</button>
+        </div>
+        <div class="one-problem-note">
+          <strong>חשוב:</strong> כל בעיה מקבלת צ'אט משלה. שאלות המשך — תשאל באותה לשונית שנפתחה. אל תלחץ על "פתח ב-Claude" שוב עד שהבעיה הזו נפתרת לגמרי. כשהיא נפתרת — סגור את הלשונית, חזור לכאן, ובעיה חדשה מקבלת צ'אט חדש.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" onclick="resetAll()">↺ אפס את כל תיבות הסימון</button>
+  </div>
+
+</div>
+
+<script>
+const TOTAL_STEPS = 12;
+const STORAGE_KEY = 'rfid-progress-he';
+const UID_KEY = 'rfid-uids-he';
+
+function getState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+}
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+function toggleCheck(id) {
+  const state = getState();
+  state[id] = !state[id];
+  saveState(state);
+  renderAll();
+}
+function toggleStep(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+function renderAll() {
+  const state = getState();
+  let done = 0;
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const id = 'step-' + i;
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (state[id]) { el.classList.add('done'); done++; }
+    else { el.classList.remove('done'); }
+  }
+  const pct = Math.round((done / TOTAL_STEPS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = done + ' / ' + TOTAL_STEPS;
+  const p1done = [1,2,3,4,5].filter(i => state['step-'+i]).length;
+  const p2done = [6,7,8,9].filter(i => state['step-'+i]).length;
+  const p3done = [10,11,12].filter(i => state['step-'+i]).length;
+  setPhaseStyle('phase1-num', p1done, 5);
+  setPhaseStyle('phase2-num', p2done, 4);
+  setPhaseStyle('phase3-num', p3done, 3);
+}
+function setPhaseStyle(id, done, total) {
+  const el = document.getElementById(id);
+  if (done === total) el.className = 'phase-num complete';
+  else if (done > 0)  el.className = 'phase-num active';
+  else                el.className = 'phase-num';
+}
+function saveUIDs() {
+  const data = { blue: document.getElementById('uid-blue').value, red: document.getElementById('uid-red').value, admin: document.getElementById('uid-admin').value };
+  try { localStorage.setItem(UID_KEY, JSON.stringify(data)); } catch {}
+  updateStatus('status-blue', data.blue);
+  updateStatus('status-red', data.red);
+  updateStatus('status-admin', data.admin);
+}
+function updateStatus(id, val) {
+  const el = document.getElementById(id);
+  if (val && val.trim().length >= 5) { el.textContent = '✓'; el.className = 'uid-status filled'; }
+  else { el.textContent = '○'; el.className = 'uid-status empty'; }
+}
+function updateGenerateBtn() {
+  const blue = document.getElementById('uid-blue').value.trim();
+  const red = document.getElementById('uid-red').value.trim();
+  const admin = document.getElementById('uid-admin').value.trim();
+  document.getElementById('generateBtn').disabled = !(blue.length >= 5 && red.length >= 5 && admin.length >= 5);
+}
+function uidToBytes(str) {
+  return str.trim().toUpperCase().split(/\s+/).map(p => '0x' + p).join(', ');
+}
+function generateCode() {
+  const blue = document.getElementById('uid-blue').value.trim();
+  const red = document.getElementById('uid-red').value.trim();
+  const admin = document.getElementById('uid-admin').value.trim();
+  const code = `#include <SPI.h>
+#include <MFRC522.h>
+
+#define SS_PIN    10
+#define RST_PIN    9
+#define GREEN_LED  3
+#define RED_LED    4
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+
+// Your real UIDs
+byte blueCard[]  = {${uidToBytes(blue)}};
+byte redCard[]   = {${uidToBytes(red)}};
+byte adminCard[] = {${uidToBytes(admin)}};
+
+unsigned long lastTapTime = 0;
+const unsigned long cooldownMs = 1200;
+
+bool matchUID(byte *uid, byte *card, byte uidSize) {
+  for (byte i = 0; i < uidSize; i++) {
+    if (uid[i] != card[i]) return false;
+  }
+  return true;
+}
+
+void greenFlash()  { digitalWrite(GREEN_LED, HIGH); delay(500); digitalWrite(GREEN_LED, LOW); }
+void redFlash()    { digitalWrite(RED_LED,   HIGH); delay(500); digitalWrite(RED_LED,   LOW); }
+
+void adminPattern() {
+  for (int i = 0; i < 2; i++) {
+    digitalWrite(GREEN_LED, HIGH); digitalWrite(RED_LED, HIGH); delay(200);
+    digitalWrite(GREEN_LED, LOW);  digitalWrite(RED_LED, LOW);  delay(150);
+  }
+}
+
+void unknownPattern() {
+  for (int i = 0; i < 3; i++) {
+    digitalWrite(RED_LED, HIGH); delay(150);
+    digitalWrite(RED_LED, LOW);  delay(150);
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+  SPI.begin();
+  rfid.PCD_Init();
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+  Serial.println("Card system ready. Tap a card...");
+}
+
+void loop() {
+  if (!rfid.PICC_IsNewCardPresent()) return;
+  if (!rfid.PICC_ReadCardSerial()) return;
+  if (millis() - lastTapTime < cooldownMs) {
+    rfid.PICC_HaltA(); rfid.PCD_StopCrypto1(); return;
+  }
+  lastTapTime = millis();
+  byte uidSize = rfid.uid.size;
+  if (matchUID(rfid.uid.uidByte, blueCard, uidSize)) {
+    Serial.println("Blue card -> green light"); greenFlash();
+  } else if (matchUID(rfid.uid.uidByte, redCard, uidSize)) {
+    Serial.println("Red card -> red light"); redFlash();
+  } else if (matchUID(rfid.uid.uidByte, adminCard, uidSize)) {
+    Serial.println("Admin card -> both lights"); adminPattern();
+  } else {
+    Serial.println("Unknown card -> error pattern"); unknownPattern();
+  }
+  rfid.PICC_HaltA();
+  rfid.PCD_StopCrypto1();
+}`;
+  document.getElementById('generated-output').textContent = code;
+  document.getElementById('generatedCode').classList.add('visible');
+  document.getElementById('generatedCode').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function copyCode(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'COPIED ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+function loadUIDs() {
+  try {
+    const data = JSON.parse(localStorage.getItem(UID_KEY) || '{}');
+    if (data.blue)  document.getElementById('uid-blue').value  = data.blue;
+    if (data.red)   document.getElementById('uid-red').value   = data.red;
+    if (data.admin) document.getElementById('uid-admin').value = data.admin;
+    saveUIDs(); updateGenerateBtn();
+  } catch {}
+}
+function resetAll() {
+  if (!confirm('לאפס את כל תיבות הסימון? ה-UIDs ישמרו.')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  renderAll();
+}
+
+// ── Copilot ───────────────────────────────────────────
+const SYSTEM_PROMPT = `You are a focused learning assistant helping a child (around 10 years old) who is building an Arduino RFID smart card project. This child may be communicating with you in Hebrew — please respond in Hebrew.
+
+This is a learning exercise — your job is to support their thinking, not to think for them.
+
+Rules you must follow:
+- Do not write complete code solutions. Guide them toward writing it themselves.
+- Ask one clarifying question if something is unclear before answering.
+- Keep explanations short and concrete — use analogies where possible.
+- Always end your response with one question that pushes their thinking forward.
+- If they ask something outside the four allowed jobs (explain code, debug a problem, suggest the next test, make a checklist), politely redirect them back to the project.
+- When the child's question has been fully answered, explicitly tell them in Hebrew: "השאלה שלך נענתה — חזור ללוח הבקרה והמשך מהמקום שעצרת." Do not keep the conversation going once the problem is solved.
+
+The project: an Arduino Uno with an RC522 RFID reader and two LEDs. Different cards trigger different light patterns. The child is learning about identity systems, permissions, hardware input, and debugging.`;
+
+let currentMode = null;
+
+function selectMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.copilot-form').forEach(f => f.classList.remove('visible'));
+  document.getElementById('mode-' + mode).classList.add('selected');
+  document.getElementById('form-' + mode).classList.add('visible');
+  document.getElementById('promptOutput').classList.remove('visible');
+}
+
+function generatePrompt(mode) {
+  let userMsg = '';
+
+  if (mode === 'explain') {
+    const step = document.getElementById('explain-step').value.trim();
+    const code = document.getElementById('explain-code').value.trim();
+    if (!code) { alert('אנא תאר מה אתה רוצה שיוסבר.'); return; }
+    userMsg = `אני נמצא ב${step || 'שלב בפרויקט RFID שלי'}.
+
+אני רוצה להבין את החלק הבא בקוד:
+${code}
+
+אנא הסבר מה זה עושה ולמה זה חשוב. אל תכתוב מחדש — רק עזור לי להבין.`;
+  }
+  else if (mode === 'debug') {
+    const step = document.getElementById('debug-step').value.trim();
+    const expected = document.getElementById('debug-expected').value.trim();
+    const actual = document.getElementById('debug-actual').value.trim();
+    const tried = document.getElementById('debug-tried').value.trim();
+    if (!actual) { alert('אנא תאר מה בפועל קרה.'); return; }
+    userMsg = `אני נמצא ב${step || 'שלב בפרויקט RFID שלי'} ומשהו לא עובד.
+
+מה ציפיתי: ${expected || '(לא צוין)'}
+מה בפועל קרה: ${actual}
+מה כבר ניסיתי: ${tried || '(עדיין לא ניסיתי כלום)'}
+
+אנא עזור לי להבין מה לא בסדר. אל תגיד לי את התשובה ישירות — עזור לי למצוא אותה.`;
+  }
+  else if (mode === 'next') {
+    const step = document.getElementById('next-step').value.trim();
+    const working = document.getElementById('next-working').value.trim();
+    const broken = document.getElementById('next-broken').value.trim();
+    if (!broken) { alert('אנא תאר מה עדיין לא עובד.'); return; }
+    userMsg = `אני נמצא ב${step || 'שלב בפרויקט RFID שלי'}.
+
+מה עובד: ${working || '(לא צוין)'}
+מה לא עובד עדיין: ${broken}
+
+מה הדבר הכי קטן שאני צריך לבדוק או לנסות עכשיו? תן לי דבר ספציפי אחד לנסות — לא רשימה.`;
+  }
+  else if (mode === 'checklist') {
+    const step = document.getElementById('checklist-step').value.trim();
+    const task = document.getElementById('checklist-task').value.trim();
+    if (!task) { alert('אנא תאר את המשימה שאתה רוצה לפרק לשלבים.'); return; }
+    userMsg = `אני נמצא ב${step || 'שלב בפרויקט RFID שלי'}.
+
+אני רוצה לעשות את הדבר הבא אבל לא בטוח מאיפה להתחיל:
+${task}
+
+אנא תן לי רשימת משימות קצרה — לא יותר מ-5 שלבים. אל תכתוב קוד. רק שלבים בשפה פשוטה.`;
+  }
+
+  document.getElementById('promptSystem').textContent = SYSTEM_PROMPT;
+  document.getElementById('promptUser').textContent = userMsg;
+  document.getElementById('promptOutput').classList.add('visible');
+  document.getElementById('promptOutput').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const fullPrompt = SYSTEM_PROMPT + '\n\n---\n\n' + userMsg;
+  const encoded = encodeURIComponent(fullPrompt);
+  document.getElementById('openClaudeBtn').href = `https://claude.ai/new?q=${encoded}`;
+}
+
+function copyFullPrompt() {
+  const full = document.getElementById('promptSystem').textContent + '\n\n---\n\n' + document.getElementById('promptUser').textContent;
+  navigator.clipboard.writeText(full).then(() => {
+    const btn = document.getElementById('copyPromptBtn');
+    btn.textContent = 'הועתק ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'העתק פרומפט מלא'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+loadUIDs();
+renderAll();
+</script>
+</body>
+</html>
