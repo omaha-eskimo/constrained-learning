@@ -1,6 +1,6 @@
 # Constrained Learning: RFID Smart Card Project
 
-A hardware project for gifted, distractible kids — designed around the idea that **the environment is the curriculum**.
+A hardware project for gifted, distractible kids, designed around the idea that **the environment is the curriculum**.
 
 This is the companion repository to the article [*The Constraint Is the Curriculum*](#) on Substack. The project materials are free to use and adapt.
 
@@ -8,25 +8,25 @@ This is the companion repository to the article [*The Constraint Is the Curricul
 
 ## What this is
 
-An Arduino + RC522 RFID reader build for children (~8–12). Tap different cards, trigger different LED patterns. Simple hardware. Real engineering thinking underneath.
+An Arduino + RC522 RFID reader build for children (~8–12). Tap different cards, trigger different LED patterns. Simple hardware, but the foundation for real world engineering problems.
 
 The deeper structure is the same as hotel key cards, office badges, and transit passes: a physical object has an identity, a system reads it, checks permissions, and produces an output.
 
-But the project is not really about RFID. It's about building an environment where a child's own thinking is the path of least resistance — where the next move requires actually working through a problem, not simulating activity.
+This project is about building an environment where a child's own thinking is the path of least resistance — where the next move requires actually working through a problem, not simulating activity (for more on this topic, make sure to read the article)
 
 ---
 
 ## The design principles
 
-**No accounts.** Account creation is where curiosity turns into frictionless drift. Everything lives in a bounded folder.
+**No accounts.** Account creation is where curiosity can drift off into distracted browsing. Everything lives in a bounded folder.
 
-**One active project.** Not a buffet of enrichment. One thread of attention.
+**One active project.** Not a buffet of enrichment, but one thread of attention.
 
-**Preloaded resources only.** No open browsing. Every file the child needs is already there.
+**Preloaded resources only.** No open browsing. Every file the child needs is already there. An attempt to prevent distraction.
 
-**AI as a tool in a workflow, not an escape hatch.** The project includes a structured AI copilot with four jobs and only four jobs: explain code, debug a problem, suggest the next test, make a checklist. No open chat box. The child constructs a deliberate prompt and sees exactly what gets sent.
+**AI as a tool in a workflow, not an escape hatch or a replacement for learning to think.** The project includes a structured AI copilot with four jobs: explain code, debug a problem, suggest the next test, make a checklist. There is no open chat box. Instead, the child constructs a deliberate prompt and sees exactly what gets sent (another alternative to this could be to download a local offline model).
 
-**Physical lab notebook.** Writing by hand is part of the build. Prediction → test → observe → revise. Every session.
+**Physical lab notebook.** Writing by hand is part of the project, to encourage deeper thinking. Prediction → test → observe → revise. Make this a practice!
 
 ---
 
@@ -36,7 +36,7 @@ Parents of technically curious kids who disappear into pseudo-activity — login
 
 Also useful for: after-school programs, gifted education settings, parent-child project weekends.
 
-Available in English and Hebrew (עברית).
+Available in English and Hebrew.
 
 ---
 
@@ -66,7 +66,7 @@ RFID-Project/
 
 The child starts at `START-HERE.html`. It has:
 - Checkable steps with progress saved in the browser
-- Inline code with copy buttons — no file hunting
+- Inline code with copy buttons, so they don't need to go hunting for files 
 - A UID recorder that generates the complete card system code with real UIDs filled in
 - Prediction prompts before each key action, reflection prompts after
 - A structured AI copilot that builds deliberate prompts and opens them in a fresh Claude chat
@@ -92,7 +92,7 @@ The child starts at `START-HERE.html`. It has:
 
 ## The AI copilot
 
-The project includes a structured prompt builder — not an open chat interface. The child picks a mode (explain / debug / next test / checklist), fills in a short form, and sees the complete prompt before it's sent — including the system-level framing that constrains the AI's behavior.
+The project includes a structured prompt builder — not an open chat interface. The child picks a mode (explain / debug / next test / checklist), fills in a short form, and sees the complete prompt before it's sent — including the system-level framing that constrains the AI's behavior. By default the prompt opens in your Claude account, but you can easily copy/paste the prompt into the LLM of your choice.
 
 Each problem gets its own conversation. When the problem is solved, Claude tells the child to close the tab and return to the dashboard.
 
@@ -112,10 +112,10 @@ The full argument is in the article: [*The Constraint Is the Curriculum*](#)
 
 ## Contributing / adapting
 
-This is a starting point, not a finished product. If you adapt it for a different age group, language, or hardware setup — or build a second project in this series — feel free to open a PR or reach out.
+This is a starting point, not a finished product. If you adapt it for a different age group, language, or hardware setup — or build a second project in this series — I'd love to hear from you. Feel free to open a PR or reach out.
 
 ---
 
 ## About
 
-Built by [Alexandra](https://substack.com/@yoursubstack) — product marketer, parent, and person who thinks AI in education is a design problem.
+Built by [Alexandra](https://substack.com/@yoursubstack) — deep tech product marketer and mom of 3.
