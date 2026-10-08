@@ -2,7 +2,7 @@
 
 A hardware project for gifted, distractible kids, designed around the idea that **the environment is the curriculum**.
 
-This is the companion repository to the article [*The Constraint Is the Curriculum*](#) on Substack. The project materials are free to use and adapt.
+This is the companion repository to the article [*The Constraint Is the Curriculum*](https://substack.com/home/post/p-200289113) on Substack. The project materials are free to use and adapt.
 
 ---
 
@@ -106,7 +106,7 @@ Most conversations about kids and AI focus on safety or content. This project is
 
 The question is not whether a child uses AI, but where you place it so that their thinking is still the necessary ingredient. An open chat interface at the center of a project makes the child's role optional. A constrained tool at the edge of a workflow keeps them in the driver's seat.
 
-The full argument is in the article: [*The Constraint Is the Curriculum*](#)
+The full argument is in the article: [*The Constraint Is the Curriculum*](https://substack.com/home/post/p-200289113)
 
 ---
 
